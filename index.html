@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ドパガキ・インパクト #限界突破無限パリンパリン</title>
+  <title>ドパドパ無限スクロール</title>
   <style>
     :root {
       --bg-dark: #06070d;
@@ -1253,7 +1253,7 @@
   <section id="title-screen" class="screen active">
     <div class="title-card">
       <div class="sub-tag">📱 ショート動画スクロール型クリッカー</div>
-      <h1 class="game-title">ドパガキ・インパクト<br>#限界突破無限パリンパリン</h1>
+      <h1 class="game-title">ドパドパ無限スクロール</h1>
       <p class="game-subtitle">
         <strong>連打でガラスをパリンパリン破壊</strong>して、<br>
         <strong>上スワイプ（スクロール）</strong>で次の動画へ無限突入！<br>
@@ -1368,8 +1368,8 @@
           <span id="event-status-text">⚡ EVENT</span>
           <span id="event-timer-text">5.0s</span>
         </div>
-        <div class="creator-handle" id="feed-creator">@dopagaki_impact #1</div>
-        <div class="video-caption" id="feed-caption">連打でガラスを割りまくれ！上スワイプで次へ！ #限界突破無限パリンパリン</div>
+        <div class="creator-handle" id="feed-creator">@dopadopa_scroll #1</div>
+        <div class="video-caption" id="feed-caption">連打でガラスを割りまくれ！上スワイプで次へ！ #ドパドパ無限スクロール</div>
       </div>
 
       <!-- 最下部60秒タイムラインバー -->
@@ -2139,7 +2139,7 @@ function initFeedSlides() {
 function updateFeedCaption() {
   if (!gameState.currentSlide) return;
   const s = gameState.currentSlide;
-  dom.feedCreator.textContent = `@dopagaki_impact  #動画${s.index + 1}`;
+  dom.feedCreator.textContent = `@dopadopa_scroll  #動画${s.index + 1}`;
   dom.feedCaption.textContent = s.theme.caption;
 }
 
@@ -2151,9 +2151,15 @@ function advanceToNextShort() {
   const incoming = gameState.nextSlide;
 
   gameState.scrollCount++;
+  // スクロールするたびに永続倍率自体も乗算で成長させる（破壊済みなら1.55倍、未破壊でも1.3倍）
+  const permBoostRatio = outgoing.shattered ? 1.55 : 1.3;
+  gameState.permanentMult = Math.max(gameState.permanentMult + 3, Math.floor(gameState.permanentMult * permBoostRatio));
+
   const basePt = calculateBasePoint();
   const mult = calculateCurrentMultiplier();
-  const scrollMultFactor = outgoing.shattered ? 15 : 5;
+  if (mult > gameState.maxMultiplier) gameState.maxMultiplier = mult;
+
+  const scrollMultFactor = outgoing.shattered ? 60 : 20;
   const scrollGain = Math.floor(basePt * mult * scrollMultFactor);
   const totalRelease = scrollGain + gameState.pendingChargeScore;
   gameState.pendingChargeScore = 0;
@@ -2162,7 +2168,7 @@ function advanceToNextShort() {
   sound.playSwipe();
   spawnShockwave(window.innerWidth / 2, window.innerHeight * 0.5, outgoing.theme.color);
   if (outgoing.shattered) {
-    pushLiveDanmaku(`動画#${outgoing.index + 1} 完膚なきまでに粉砕！一括解放！`, false);
+    pushLiveDanmaku(`動画#${outgoing.index + 1} 粉砕スクロール！永続倍率×${permBoostRatio}＆一括解放！`, false);
     triggerMultiplyExplosion(Math.floor(basePt * scrollMultFactor), mult, totalRelease, 'SWIPE RELEASE');
   }
   spawnScorePopup(
@@ -2259,77 +2265,76 @@ function setupFeedGestureControls() {
 // 9. コアゲームロジック（基礎点・永続倍率・FEVER確変・クリティカル・神覚醒）
 // ============================================================================
 function calculateBasePoint() {
-  const timeGrowth = Math.pow(1.13, gameState.elapsedTime);
-  const tapGrowth = 1 + (gameState.taps * 0.05) + Math.pow(gameState.taps / 40, 2);
+  // 時間経過による基礎点上昇を強化（1秒ごとに1.22倍へ引き上げ）
+  const timeGrowth = Math.pow(1.22, gameState.elapsedTime);
+  const tapGrowth = 1 + (gameState.taps * 0.15) + Math.pow(gameState.taps / 25, 2.3);
   return Math.max(1, timeGrowth * tapGrowth);
 }
 
 function calculateCurrentMultiplier() {
-  let mult = gameState.permanentMult;
-  if (gameState.overdriveActive) mult *= 5.0;
-  if (gameState.godAwakeningActive) mult *= 100000.0;
+  let mult = Math.max(1, gameState.permanentMult);
+  if (gameState.overdriveActive) mult *= 5;
+  if (gameState.godAwakeningActive) mult *= 100000;
   if (gameState.activeEvent) {
-    const evId = gameState.activeEvent.id;
-    if (evId === 'JACKPOT') mult *= 20.0;
-    else if (evId === 'TIME_CRISIS') mult *= 10.0;
-    else if (evId === 'OVERFLOW') mult *= 40.0;
+    if (gameState.activeEvent.id === 'JACKPOT') mult *= 20;
+    else if (gameState.activeEvent.id === 'TIME_CRISIS') mult *= 10;
+    else if (gameState.activeEvent.id === 'OVERFLOW') mult *= 40;
   }
-  return Math.round(mult * 10) / 10;
+  return mult;
+}
+
+function updateOverlayEffects() {
+  dom.fxOverlay.className = '';
+  dom.gameScreen.classList.remove('glitch-jitter');
+
+  if (gameState.godAwakeningActive) {
+    dom.fxOverlay.classList.add('fx-god-awakening');
+    return;
+  }
+  if (gameState.activeEvent) {
+    const id = gameState.activeEvent.id;
+    if (id === 'JACKPOT') dom.fxOverlay.classList.add('fx-jackpot');
+    else if (id === 'RAINBOW_RUSH') dom.fxOverlay.classList.add('fx-rainbow');
+    else if (id === 'OVERFLOW') dom.fxOverlay.classList.add('fx-overflow');
+    else if (id === 'TIME_CRISIS') dom.fxOverlay.classList.add('fx-timecrisis');
+    else if (id === 'GLITCH') dom.gameScreen.classList.add('glitch-jitter');
+  } else if (gameState.overdriveActive) {
+    dom.fxOverlay.classList.add('fx-overdrive');
+  }
 }
 
 function triggerOverdrive() {
   gameState.overdriveActive = true;
   gameState.overdriveTimeLeft = 6.0;
   gameState.feverGauge = 100;
-  updateOverlayEffects();
-  triggerScreenFlash(0.45);
-  pushLiveDanmaku('🔥 FEVER（確変）突入！！6秒間 倍率5倍＆10タップ毎+3！！', true);
-  showBanner('🔥 FEVER（確変）突入!!', '6秒間 倍率5倍!! ＆ 10タップごとに倍率+3！');
   sound.playOverdrive();
+  triggerScreenFlash(0.45);
+  triggerScreenShake();
+  spawnShockwave(window.innerWidth / 2, window.innerHeight * 0.48, '#ff2a55');
+  pushLiveDanmaku('🔥 FEVER確変突入！！6秒間倍率×5＆10タップ毎+8以上！！', true);
+  showBanner('🔥 FEVER 確変突入!!', '6秒間 倍率 ×5 ＆ 永続倍率アップ加速！');
+  updateOverlayEffects();
 }
 
-function triggerGodAwakening(originX = window.innerWidth / 2, originY = window.innerHeight * 0.45) {
+function triggerGodAwakening(cx, cy) {
   gameState.godAwakeningActive = true;
   gameState.godAwakeningTimeLeft = 6.0;
-  updateOverlayEffects();
+  sound.playGodAwakening();
   triggerScreenFlash(0.85);
   triggerScreenShake();
-  spawnShockwave(originX, originY, '#ffe600');
-  setTimeout(() => spawnShockwave(originX, originY, '#ff00aa'), 90);
-  setTimeout(() => spawnShockwave(originX, originY, '#00f3ff'), 180);
-  spawnGlassShards(originX, originY, '#ffe600', 22);
-  pushLiveDanmaku('👑 神覚醒弾撃ち抜き成功！！倍率×10万倍突入！！', true);
-  showBanner('👑 神覚醒 - GOD AWAKENING -', '神弾撃破!! 6秒間 倍率 ×10万倍!!');
-  sound.playGodAwakening();
-  spawnTapParticles(originX, originY, '#ffe600', 32);
-}
-
-function updateOverlayEffects() {
-  const el = dom.fxOverlay;
-  el.className = '';
-  if (gameState.godAwakeningActive) {
-    el.classList.add('fx-god-awakening');
-    return;
-  }
-  if (gameState.activeEvent) {
-    const id = gameState.activeEvent.id;
-    if (id === 'JACKPOT') el.classList.add('fx-jackpot');
-    else if (id === 'RAINBOW_RUSH') el.classList.add('fx-rainbow');
-    else if (id === 'OVERFLOW') el.classList.add('fx-overflow');
-    else if (id === 'TIME_CRISIS') el.classList.add('fx-timecrisis');
-  } else if (gameState.overdriveActive) {
-    el.classList.add('fx-overdrive');
-  }
+  spawnShockwave(cx, cy, '#ffe600');
+  setTimeout(() => spawnShockwave(cx, cy, '#ff00aa'), 110);
+  setTimeout(() => spawnShockwave(cx, cy, '#00f3ff'), 220);
+  spawnGlassShards(cx, cy, '#ffe600', 24);
+  pushLiveDanmaku('👑【神覚醒発動】倍率×10万倍！！脳汁限界突破ｗｗｗ', true);
+  showBanner('👑 神覚醒 - GOD AWAKENING -', '6秒間 倍率 ×10万倍 発動！！');
+  updateOverlayEffects();
 }
 
 function startRandomEvent() {
+  if (!gameState.isPlaying || gameState.activeEvent) return;
   const candidates = RANDOM_EVENTS.filter(ev => ev.id !== gameState.lastEventId);
-  let chosen;
-  if (gameState.eventsTriggeredCount === 0 || (gameState.lastEventId !== 'BLACKOUT' && Math.random() < 0.35)) {
-    chosen = RANDOM_EVENTS.find(ev => ev.id === 'BLACKOUT') || candidates[0];
-  } else {
-    chosen = candidates[Math.floor(Math.random() * candidates.length)];
-  }
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
 
   gameState.activeEvent = chosen;
   gameState.eventTimeLeft = chosen.duration;
@@ -2337,7 +2342,7 @@ function startRandomEvent() {
   gameState.eventsTriggeredCount++;
 
   if (chosen.id === 'JACKPOT') {
-    saveData.totalJackpots++;
+    saveData.totalJackpots = (saveData.totalJackpots || 0) + 1;
     sound.playJackpot();
   } else {
     sound.playEventStart();
@@ -2346,54 +2351,56 @@ function startRandomEvent() {
   if (chosen.id === 'BLACKOUT') {
     gameState.blackoutTaps = 0;
     dom.blackoutLayer.classList.add('active');
-    pushLiveDanmaku('🌑 うおおお画面が真っ暗になった！！連打しろおお！！', true);
   }
 
-  if (chosen.id === 'GLITCH') {
-    dom.gameScreen.classList.add('glitch-jitter');
-  }
-
-  updateOverlayEffects();
+  triggerScreenFlash(0.4);
+  triggerScreenShake();
+  pushLiveDanmaku(`⚡ イベント発生【${chosen.name}】${chosen.desc}`, true);
   showBanner(chosen.name, chosen.desc);
+  updateOverlayEffects();
 }
 
 function endCurrentEvent() {
   if (!gameState.activeEvent) return;
-  const endedId = gameState.activeEvent.id;
-
-  if (endedId === 'BLACKOUT') {
-    dom.blackoutLayer.classList.remove('active');
-    const bonus = Math.floor(gameState.blackoutTaps * calculateBasePoint() * calculateCurrentMultiplier() * 2);
-    gameState.score += bonus;
-    showBanner('✨ BLACKOUT解除！', `${gameState.blackoutTaps}回連打ボーナス +${formatJpNumber(bonus)}点！`);
-  }
-
-  if (endedId === 'GLITCH') {
-    dom.gameScreen.classList.remove('glitch-jitter');
-  }
-
+  const ended = gameState.activeEvent;
   gameState.activeEvent = null;
   gameState.eventTimeLeft = 0;
-  updateOverlayEffects();
+  gameState.eventCooldown = Math.max(2.6, 5.5 - (gameState.elapsedTime * 0.04));
 
-  if (gameState.timeLeft > 30) gameState.eventCooldown = 4.2;
-  else if (gameState.timeLeft > 15) gameState.eventCooldown = 3.0;
-  else gameState.eventCooldown = 2.2;
+  if (ended.id === 'BLACKOUT') {
+    dom.blackoutLayer.classList.remove('active');
+    if (gameState.blackoutTaps > 0) {
+      const bonus = Math.floor(gameState.blackoutTaps * calculateBasePoint() * calculateCurrentMultiplier() * 3);
+      gameState.score += bonus;
+      triggerScreenFlash(0.6);
+      sound.playJackpot();
+      triggerMultiplyExplosion(gameState.blackoutTaps, calculateCurrentMultiplier(), bonus, '🌑 BLACKOUT BONUS');
+      showBanner('☀️ BLACKOUT 解除!!', `暗転中の ${gameState.blackoutTaps}タップ で +${formatJpNumber(bonus)} 獲得！`);
+    }
+    gameState.blackoutTaps = 0;
+  }
+
+  if (ended.id === 'GLITCH' && gameState.currentSlide) {
+    gameState.currentSlide.cardEl.style.transform = '';
+  }
+
+  updateOverlayEffects();
 }
 
 function handlePanelTap(clientX, clientY) {
-  if (!gameState.isPlaying || gameState.timeLeft <= 0) return;
-
+  if (!gameState.isPlaying) return;
   const now = performance.now();
   gameState.taps++;
 
   if (gameState.taps % 10 === 0) {
-    const addMult = gameState.overdriveActive ? 3 : 1;
+    const flatAdd = gameState.overdriveActive ? 8 : 3;
+    const ratioAdd = Math.floor(gameState.permanentMult * (gameState.overdriveActive ? 0.22 : 0.12));
+    const addMult = flatAdd + ratioAdd;
     gameState.permanentMult += addMult;
     spawnShockwave(clientX, clientY, '#ffe600');
     spawnScorePopup(clientX, clientY - 42, addMult, '#ffe600', true);
     if (gameState.taps % 50 === 0) {
-      pushLiveDanmaku(`⚡ ${gameState.taps}タップ達成！永続倍率さらに+${addMult}！`, true);
+      pushLiveDanmaku(`⚡ ${gameState.taps}タップ達成！永続倍率さらに+${formatJpNumber(addMult)}！`, true);
     }
   }
 
@@ -2437,7 +2444,7 @@ function handlePanelTap(clientX, clientY) {
       slide.hpStatusEl.textContent = 'SHATTERED!';
       slide.promptEl.classList.add('ready');
       slide.promptEl.innerHTML = '<span>▲▲ SWIPE UP!! 次へスクロール！ ▲▲</span>';
-      const rawShatterBase = Math.floor(calculateBasePoint() * 12);
+      const rawShatterBase = Math.floor(calculateBasePoint() * 35);
       const multNow = calculateCurrentMultiplier();
       shatterBonus = Math.floor(rawShatterBase * multNow) + gameState.pendingChargeScore;
       gameState.pendingChargeScore = 0;
@@ -2910,10 +2917,10 @@ function bindAllEvents() {
     const highestTitle = unlockedTitles.length > 0 ? unlockedTitles[unlockedTitles.length - 1] : '見習いタップ勢';
     const maxMultText = `×${formatJpMult(gameState.maxMultiplier)}`;
     const text = [
-      `【ドパガキ・インパクト】ショート動画スクロール型`,
+      `【ドパドパ無限スクロール】ショート動画スクロール型`,
       `スコア: ${formatJpNumber(gameState.score)}！（${gameState.shatterCount}枚破壊 / 最高倍率 ${maxMultText}）`,
       `最大コンボ: ${formatJpNumber(gameState.maxCombo)} / 称号: 「${highestTitle}」`,
-      `#限界突破無限パリンパリン`
+      `#ドパドパ無限スクロール`
     ].join('\n');
 
     const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
