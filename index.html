@@ -40,21 +40,107 @@
     }
 
     body.fever {
-      animation: feverBg 0.4s infinite linear;
+      animation: feverBg 0.25s infinite linear;
+    }
+
+    /* 神覚醒（GOD MODE）超カオス背景 */
+    @keyframes godBg {
+      0% { background-color: #ff0000; filter: invert(0); }
+      25% { background-color: #00ff00; filter: invert(1); }
+      50% { background-color: #0000ff; filter: hue-rotate(180deg); }
+      75% { background-color: #ffff00; filter: contrast(200%); }
+      100% { background-color: #ff00ff; filter: invert(0); }
+    }
+
+    body.god-mode {
+      animation: godBg 0.12s infinite linear;
     }
 
     /* 画面シェイク */
     @keyframes shake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-8px, 6px) rotate(-2deg); }
-      40% { transform: translate(8px, -6px) rotate(2deg); }
-      60% { transform: translate(-6px, -4px) rotate(-1deg); }
-      80% { transform: translate(6px, 4px) rotate(1deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      20% { transform: translate(-14px, 10px) rotate(-4deg) scale(1.03); }
+      40% { transform: translate(14px, -10px) rotate(4deg) scale(0.97); }
+      60% { transform: translate(-10px, -8px) rotate(-3deg) scale(1.02); }
+      80% { transform: translate(10px, 8px) rotate(3deg) scale(0.98); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
     }
 
     .shake-active {
       animation: shake 0.12s ease-in-out;
+    }
+
+    /* プチュン（ブラックアウト）演出 */
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    #blackout-text {
+      font-size: 2.5rem;
+      letter-spacing: 6px;
+      text-shadow: 0 0 20px #ff0000, 0 0 40px #ffff00;
+      animation: glitchText 0.1s infinite;
+    }
+
+    @keyframes glitchText {
+      0% { transform: translate(0, 0) skew(0deg); }
+      25% { transform: translate(-5px, 3px) skew(10deg); color: #00ffff; }
+      50% { transform: translate(5px, -3px) skew(-10deg); color: #ff00ff; }
+      75% { transform: translate(-3px, -5px) skew(5deg); color: #ffff00; }
+      100% { transform: translate(0, 0) skew(0deg); }
+    }
+
+    /* 桁突破カットイン帯 */
+    #cutin-banner {
+      position: fixed;
+      top: 38%;
+      left: -120%;
+      width: 120%;
+      padding: 14px 0;
+      background: linear-gradient(90deg, #ff0000, #facc15, #ec4899, #3b82f6);
+      color: #000000;
+      font-size: 1.6rem;
+      font-weight: 900;
+      text-align: center;
+      z-index: 40;
+      box-shadow: 0 0 30px #ffffff;
+      border-top: 4px solid #ffffff;
+      border-bottom: 4px solid #ffffff;
+      pointer-events: none;
+      transform: rotate(-4deg);
+    }
+
+    @keyframes cutinSlide {
+      0% { left: -120%; }
+      15% { left: -10%; }
+      85% { left: -10%; }
+      100% { left: 120%; }
+    }
+
+    .cutin-active {
+      animation: cutinSlide 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 先バレフラッシュ枠 */
+    #sakibare-frame {
+      position: fixed;
+      inset: 0;
+      border: 14px solid #ef4444;
+      box-shadow: inset 0 0 60px #ef4444;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      transition: opacity 0.1s;
     }
 
     /* 集中線エフェクト */
@@ -73,9 +159,9 @@
       z-index: 1;
       animation: spin 4s linear infinite;
     }
-
-    body.fever #speed-lines {
+    body.fever #speed-lines, body.god-mode #speed-lines {
       opacity: 1;
+      animation-duration: 1.5s;
     }
 
     @keyframes spin {
@@ -194,18 +280,21 @@
       text-shadow: 0 1px 2px #000;
     }
 
-    /* メインのガラス玉ボタン */
+    /* メインのガラス玉ボタン（画面完全中央固定） */
     #play-area {
-      position: relative;
-      width: 100%;
-      height: 100%;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 5;
+      pointer-events: none;
     }
 
     #target-orb {
+      pointer-events: auto;
       width: 210px;
       height: 210px;
       border-radius: 50%;
@@ -233,6 +322,16 @@
         0 0 70px rgba(236, 72, 153, 1),
         0 0 120px rgba(250, 204, 21, 0.8),
         inset 0 0 30px #ffffff;
+    }
+
+    body.god-mode #target-orb {
+      background: conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      box-shadow: 0 0 100px #ffffff, 0 0 160px #facc15;
+      animation: spin 0.6s linear infinite;
+    }
+
+    body.god-mode #orb-text, body.god-mode #orb-sub {
+      animation: spin 0.6s linear reverse infinite;
     }
 
     #orb-text {
@@ -283,27 +382,37 @@
     #all-in-btn {
       position: fixed;
       bottom: 40px;
-      padding: 16px 28px;
-      font-size: 1.3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: none;
+      padding: 14px 24px;
+      font-size: 1.15rem;
       font-weight: 900;
       color: #fff;
       background: linear-gradient(45deg, #dc2626, #f59e0b);
-      border: 4px solid #fef08a;
-      border-radius: 16px;
-      box-shadow: 0 0 30px rgba(239, 68, 68, 0.9);
-      z-index: 20;
+      border: 3px solid #fef08a;
+      border-radius: 999px;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+      white-space: nowrap;
       cursor: pointer;
-      display: none;
-      animation: pulse 0.25s infinite alternate;
     }
 
-    /* 飛び散る破片・数字パーティクル */
+    /* 飛び散る破片・数字パーティクル・カオス絵文字 */
     .particle {
       position: fixed;
       pointer-events: none;
       z-index: 15;
       font-weight: 900;
       animation: flyOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .chaos-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 14;
+      font-size: 2.2rem;
+      animation: flyOut 0.8s ease-out forwards;
     }
 
     @keyframes flyOut {
@@ -390,18 +499,49 @@
     }
 
     .btn-x {
-      display: block;
-      width: 100%;
-      padding: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: auto;
+      min-width: 210px;
+      padding: 10px 20px;
       background: #000000;
       color: #ffffff;
-      border: 2px solid #ffffff;
-      border-radius: 12px;
-      font-size: 1.15rem;
-      font-weight: 900;
+      border: 1.5px solid #38bdf8;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
       text-decoration: none;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+      margin: 0 auto 10px auto;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.15s;
+    }
+
+    .btn-x svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .btn-x:active {
+      transform: scale(0.96);
+    }
+
+    .btn-copy {
+      display: block;
+      width: auto;
+      min-width: 210px;
+      padding: 8px 16px;
+      background: #27272a;
+      color: #facc15;
+      border: 1px solid #52525b;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 14px auto;
       cursor: pointer;
     }
 
@@ -422,6 +562,11 @@
 <body id="game-body">
 
   <div id="speed-lines"></div>
+  <div id="sakibare-frame"></div>
+  <div id="cutin-banner">⚠️ 脳汁許容量オーバー ⚠️</div>
+  <div id="blackout-overlay">
+    <div id="blackout-text">プチュン...</div>
+  </div>
 
   <!-- 上部HUD -->
   <div id="hud">
@@ -459,7 +604,11 @@
       <div class="result-rank" id="res-rank">概念を破壊せし者</div>
       <div class="result-score" id="res-score">0 点</div>
       <div class="result-neta" id="res-neta">あなたの指の運動量でスマホが発火寸前です。</div>
-      <a id="x-share-btn" class="btn-x" target="_blank" rel="noopener noreferrer">𝕏 結果を晒してイキる</a>
+      <a id="x-share-btn" class="btn-x" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+        <span>Xに結果を共有</span>
+      </a>
+      <button id="copy-share-btn" class="btn-copy">📋 投稿文をコピー</button>
       <button id="retry-btn" class="btn-retry">もう1回脳を焼く（0.5秒）</button>
     </div>
   </div>
@@ -500,6 +649,42 @@
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + 0.09);
+    }
+
+    // 先バレ予告音（パチンコ風ポキューン音）
+    function playSakibareSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1800, now);
+      osc.frequency.exponentialRampToValueAtTime(3200, now + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(900, now + 0.25);
+
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+
+    // プチュン重低音＆GOD覚醒ファンファーレ
+    function playPuchunSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(90, now);
+      osc.frequency.exponentialRampToValueAtTime(25, now + 0.45);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.46);
     }
 
     function playFeverSound() {
@@ -566,10 +751,25 @@
     let multiplier = 1;
     let feverGauge = 0;
     let isFever = false;
+    let isGodMode = false;
+    let isBlackout = false;
     let feverTimer = 0;
     let timerInterval = null;
     let bonusInterval = null;
+    let bgmInterval = null;
     let allInUsed = false;
+    let reviveUsed = false;
+    let highestUnitLevel = 0;
+
+    const CHAOS_EMOJIS = ["💸", "💎", "🧠", "🎰", "⚡", "🔥", "👑", "🚀", "💥", "🌈", "🤑", "🛸"];
+    const CUTIN_MESSAGES = [
+      "⚠️ 1億突破：指紋消滅開始 ⚠️",
+      "🚨 1兆突破：脳汁ダム決壊 🚨",
+      "🔥 1京突破：スマホ発熱警報 🔥",
+      "🌌 1垓突破：物理法則崩壊 🌌",
+      "👾 𥝱突破：宇宙サーバー過負荷 👾",
+      "👑 限界突破：神の領域に到達 👑"
+    ];
 
     const bodyEl = document.getElementById('game-body');
     const timerEl = document.getElementById('timer');
@@ -582,6 +782,62 @@
     const orbSubEl = document.getElementById('orb-sub');
     const allInBtn = document.getElementById('all-in-btn');
     const resultModal = document.getElementById('result-modal');
+    const blackoutEl = document.getElementById('blackout-overlay');
+    const blackoutTextEl = document.getElementById('blackout-text');
+    const cutinEl = document.getElementById('cutin-banner');
+    const sakibareEl = document.getElementById('sakibare-frame');
+
+    function vibrateDevice(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    function showCutin(msg) {
+      cutinEl.textContent = msg;
+      cutinEl.classList.remove('cutin-active');
+      void cutinEl.offsetWidth;
+      cutinEl.classList.add('cutin-active');
+      playSakibareSound();
+      vibrateDevice([60, 30, 100]);
+    }
+
+    function triggerSakibare() {
+      playSakibareSound();
+      sakibareEl.style.opacity = '1';
+      vibrateDevice(80);
+      setTimeout(() => { sakibareEl.style.opacity = '0'; }, 180);
+    }
+
+    // プチュン（ブラックアウト）→ GOD MODE突入
+    function triggerGodBlackout() {
+      if (isBlackout || isGodMode) return;
+      isBlackout = true;
+      playPuchunSound();
+      vibrateDevice([200, 100, 300]);
+      blackoutTextEl.textContent = "プチュン...";
+      blackoutEl.style.display = 'flex';
+
+      setTimeout(() => {
+        blackoutTextEl.innerHTML = "⚡ 神 覚 醒 ⚡<br><span style='font-size:1.3rem'>倍率 ×100倍 突入!!</span>";
+        playFeverSound();
+      }, 350);
+
+      setTimeout(() => {
+        blackoutEl.style.display = 'none';
+        isBlackout = false;
+        isGodMode = true;
+        isFever = true;
+        feverTimer = 7.0;
+        feverGauge = 100;
+        multiplier *= 100;
+        bodyEl.classList.remove('fever');
+        bodyEl.classList.add('god-mode');
+        feverTextEl.textContent = "👑 GOD MODE (倍率100倍暴走中) 👑";
+        orbTextEl.innerHTML = "神覚醒!!<br>壊せ!!";
+        triggerShake();
+      }, 850);
+    }
 
     // === メインゲームロジック ===
     function startGame() {
@@ -592,18 +848,42 @@
       orbTextEl.innerHTML = "割れ!!<br>パリン!!";
       orbSubEl.textContent = "限界まで連打しろ";
 
+      // ドパガキ向けBPM高速化ビート
+      let beatCount = 0;
+      bgmInterval = setInterval(() => {
+        if (!isPlaying || isBlackout || !audioCtx) return;
+        const speedMod = timeLeft <= 15 ? 1 : 2;
+        beatCount++;
+        if (beatCount % speedMod !== 0) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isGodMode ? 140 : (isFever ? 110 : 75), now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }, 140);
+
       let lastTime = performance.now();
       timerInterval = setInterval(() => {
         const now = performance.now();
         const dt = (now - lastTime) / 1000;
         lastTime = now;
 
+        if (isBlackout) return; // ブラックアウト中はタイマー停止の優しさ
+
         timeLeft -= dt;
 
-        // フィーバー時間減算
-        if (isFever) {
+        // フィーバー・GOD時間減算
+        if (isFever || isGodMode) {
           feverTimer -= dt;
-          feverGauge = (feverTimer / 6.0) * 100;
+          feverGauge = (feverTimer / (isGodMode ? 7.0 : 6.0)) * 100;
           if (feverTimer <= 0) {
             endFever();
           }
@@ -612,7 +892,7 @@
         // ラスト10秒演出
         if (timeLeft <= 10.0) {
           timerEl.classList.add('danger');
-          if (!allInUsed && timeLeft <= 7.0 && timeLeft >= 1.5) {
+          if (!allInUsed && timeLeft <= 7.5 && timeLeft >= 1.2) {
             allInBtn.style.display = 'block';
           } else {
             allInBtn.style.display = 'none';
@@ -620,23 +900,32 @@
         }
 
         if (timeLeft <= 0) {
-          timeLeft = 0;
-          endGame();
+          // 25%の確率で「まだ終わらない！」引き戻し復活演出
+          if (!reviveUsed && Math.random() < 0.25) {
+            reviveUsed = true;
+            timeLeft = 10.0;
+            showCutin("🔥 まだ終わらない!! 執念の+10秒延長 🔥");
+            triggerFever();
+          } else {
+            timeLeft = 0;
+            endGame();
+          }
         }
 
         updateHUD();
       }, 50);
 
-      // ボーナスターゲット定期出現
+      // ボーナスターゲット＆ドクロ爆弾定期出現
       bonusInterval = setInterval(() => {
-        if (!isPlaying) return;
-        if (Math.random() < 0.75) {
+        if (!isPlaying || isBlackout) return;
+        if (Math.random() < 0.85) {
           spawnBonusTarget();
         }
-      }, 2200);
+      }, 1700);
     }
 
     function triggerFever() {
+      if (isGodMode) return;
       isFever = true;
       feverTimer = 6.0;
       feverGauge = 100;
@@ -644,13 +933,21 @@
       bodyEl.classList.add('fever');
       feverTextEl.textContent = "🔥 FEVER TIME (倍率5倍中) 🔥";
       playFeverSound();
+      vibrateDevice([50, 30, 80]);
       triggerShake();
     }
 
     function endFever() {
+      if (isGodMode) {
+        multiplier = Math.max(1, Math.floor(multiplier / 100));
+        isGodMode = false;
+        bodyEl.classList.remove('god-mode');
+        orbTextEl.innerHTML = "割れ!!<br>パリン!!";
+      } else {
+        multiplier = Math.max(1, Math.floor(multiplier / 5));
+      }
       isFever = false;
       feverGauge = 0;
-      multiplier = Math.max(1, Math.floor(multiplier / 5));
       bodyEl.classList.remove('fever');
       feverTextEl.textContent = "連打で確変チャージ";
     }
@@ -662,7 +959,7 @@
     }
 
     function handleTap(e) {
-      if (isGameOver) return;
+      if (isGameOver || isBlackout) return;
       if (!isPlaying) {
         startGame();
       }
@@ -673,35 +970,61 @@
       taps++;
       // 時間経過とタップ数に応じて基礎点が急激にインフレ
       const elapsed = 60 - timeLeft;
-      const inflationBase = Math.pow(1.13, elapsed) * (1 + taps * 0.15);
+      const inflationBase = Math.pow(1.14, elapsed) * (1 + taps * 0.18);
 
-      // 15%でクリティカル
-      const isCrit = Math.random() < 0.15;
-      const critMult = isCrit ? 7 : 1;
+      // 18%でクリティカル
+      const isCrit = Math.random() < 0.18;
+      const critMult = isCrit ? 10 : 1;
 
       const gain = Math.ceil(inflationBase * multiplier * critMult);
       score += gain;
 
+      // 桁突破カットイン判定
+      checkMilestoneCutin();
+
       // 少しずつ基本倍率も上昇
-      if (taps % 10 === 0) {
-        multiplier += isFever ? 3 : 1;
+      if (taps % 8 === 0) {
+        multiplier += isGodMode ? 50 : (isFever ? 5 : 1);
+      }
+
+      // 1.5%の確率で突然プチュン（GOD覚醒）発生
+      if (!isGodMode && taps > 15 && Math.random() < 0.015) {
+        triggerGodBlackout();
+        return;
       }
 
       // フィーバーゲージ加算
-      if (!isFever) {
-        feverGauge += isCrit ? 14 : 6;
+      if (!isFever && !isGodMode) {
+        const prevGauge = feverGauge;
+        feverGauge += isCrit ? 16 : 7;
+        // ゲージ85%超えで先バレ予告音
+        if (prevGauge < 85 && feverGauge >= 85 && feverGauge < 100) {
+          triggerSakibare();
+        }
         if (feverGauge >= 100) {
           triggerFever();
         }
       }
 
-      playTapSound(isCrit, isFever);
-      if (isCrit || isFever) {
+      playTapSound(isCrit, isFever || isGodMode);
+      if (isCrit || isFever || isGodMode) {
         triggerShake();
+        if (isCrit) vibrateDevice(25);
       }
 
       spawnParticles(clientX, clientY, gain, isCrit);
       updateHUD();
+    }
+
+    function checkMilestoneCutin() {
+      const thresholds = [1e8, 1e12, 1e16, 1e20, 1e24, 1e28];
+      for (let i = thresholds.length - 1; i >= 0; i--) {
+        if (score >= thresholds[i] && highestUnitLevel <= i) {
+          highestUnitLevel = i + 1;
+          showCutin(CUTIN_MESSAGES[i]);
+          break;
+        }
+      }
     }
 
     function spawnParticles(x, y, gain, isCrit) {
@@ -711,13 +1034,13 @@
       p.textContent = (isCrit ? "💥" : "+") + formatJapaneseBigInt(gain);
       p.style.left = `${x - 30}px`;
       p.style.top = `${y - 20}px`;
-      p.style.fontSize = isCrit ? '1.8rem' : (isFever ? '1.4rem' : '1.1rem');
+      p.style.fontSize = isCrit ? '2rem' : (isFever ? '1.5rem' : '1.15rem');
       p.style.color = isCrit ? '#facc15' : (isFever ? '#f472b6' : '#38bdf8');
       p.style.textShadow = '0 2px 6px rgba(0,0,0,0.9)';
 
-      const tx = (Math.random() - 0.5) * 180;
-      const ty = -80 - Math.random() * 100;
-      const rot = (Math.random() - 0.5) * 40;
+      const tx = (Math.random() - 0.5) * 200;
+      const ty = -90 - Math.random() * 110;
+      const rot = (Math.random() - 0.5) * 60;
       p.style.setProperty('--tx', `${tx}px`);
       p.style.setProperty('--ty', `${ty}px`);
       p.style.setProperty('--rot', `${rot}deg`);
@@ -725,17 +1048,17 @@
       setTimeout(() => p.remove(), 650);
 
       // ガラスの破片エフェクト
-      const shardCount = isCrit ? 6 : 3;
+      const shardCount = isCrit ? 7 : 3;
       for (let i = 0; i < shardCount; i++) {
         const s = document.createElement('div');
         s.className = 'shard';
         s.style.left = `${x}px`;
         s.style.top = `${y}px`;
-        if (isFever) {
+        if (isFever || isGodMode) {
           s.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
         }
-        const stx = (Math.random() - 0.5) * 260;
-        const sty = (Math.random() - 0.5) * 260;
+        const stx = (Math.random() - 0.5) * 280;
+        const sty = (Math.random() - 0.5) * 280;
         const srot = Math.random() * 720;
         s.style.setProperty('--tx', `${stx}px`);
         s.style.setProperty('--ty', `${sty}px`);
@@ -743,18 +1066,52 @@
         document.body.appendChild(s);
         setTimeout(() => s.remove(), 500);
       }
+
+      // カオス絵文字噴射（フィーバー中やクリティカル時）
+      if (isCrit || isFever || isGodMode) {
+        const em = document.createElement('div');
+        em.className = 'chaos-emoji';
+        em.textContent = CHAOS_EMOJIS[Math.floor(Math.random() * CHAOS_EMOJIS.length)];
+        em.style.left = `${x - 16}px`;
+        em.style.top = `${y - 16}px`;
+        const etx = (Math.random() - 0.5) * 320;
+        const ety = -120 - Math.random() * 160;
+        const erot = (Math.random() - 0.5) * 360;
+        em.style.setProperty('--tx', `${etx}px`);
+        em.style.setProperty('--ty', `${ety}px`);
+        em.style.setProperty('--rot', `${erot}deg`);
+        document.body.appendChild(em);
+        setTimeout(() => em.remove(), 800);
+      }
     }
 
     function spawnBonusTarget() {
       const btn = document.createElement('div');
       btn.className = 'bonus-target';
-      const isTimeBonus = Math.random() < 0.25;
-      btn.innerHTML = isTimeBonus ? "+3秒<br>延長!" : "倍率<br>x2!!";
-      if (isTimeBonus) {
+      const roll = Math.random();
+      let type = 'mult'; // 'mult' | 'time' | 'god' | 'bomb'
+
+      if (roll < 0.15) {
+        type = 'god';
+        btn.innerHTML = "⚡GOD<br>確定⚡";
+        btn.style.background = "conic-gradient(#ff0000, #ffff00, #00ff00, #00ffff, #ff00ff, #ff0000)";
+        btn.style.color = "#fff";
+        btn.style.textShadow = "0 1px 3px #000";
+      } else if (roll < 0.35) {
+        type = 'time';
+        btn.innerHTML = "+3秒<br>延長!";
         btn.style.background = "radial-gradient(circle, #bbf7d0 0%, #22c55e 60%, #15803d 100%)";
+      } else if (roll < 0.52) {
+        type = 'bomb';
+        btn.innerHTML = "💀触るな<br>半減💀";
+        btn.style.background = "radial-gradient(circle, #52525b 0%, #18181b 70%, #000000 100%)";
+        btn.style.color = "#ef4444";
+        btn.style.borderColor = "#ef4444";
+      } else {
+        btn.innerHTML = "倍率<br>x3!!";
       }
 
-      const margin = 80;
+      const margin = 70;
       const x = margin + Math.random() * (window.innerWidth - margin * 2);
       const y = 160 + Math.random() * (window.innerHeight - 280);
       btn.style.left = `${x}px`;
@@ -762,16 +1119,28 @@
 
       const activateBonus = (e) => {
         e.stopPropagation();
+        if (isBlackout) return;
         initAudio();
-        playFeverSound();
         triggerShake();
-        if (isTimeBonus) {
+
+        if (type === 'god') {
+          btn.remove();
+          triggerGodBlackout();
+          return;
+        } else if (type === 'time') {
+          playFeverSound();
           timeLeft = Math.min(60, timeLeft + 3.0);
           spawnParticles(x, y, 0, true);
+        } else if (type === 'bomb') {
+          playPuchunSound();
+          vibrateDevice([150, 50, 150]);
+          score = Math.floor(score * 0.5);
+          showCutin("💀 ドクロ爆弾被弾!! スコア半減!! 💀");
         } else {
-          multiplier *= 2;
-          score += score * 0.25;
-          spawnParticles(x, y, score * 0.25, true);
+          playFeverSound();
+          multiplier *= 3;
+          score += score * 0.3;
+          spawnParticles(x, y, score * 0.3, true);
         }
         updateHUD();
         btn.remove();
@@ -782,7 +1151,7 @@
 
       setTimeout(() => {
         if (btn.parentNode) btn.remove();
-      }, 1800);
+      }, type === 'bomb' ? 1200 : 1700);
     }
 
     // 全賭けギャンブルボタン
@@ -823,14 +1192,18 @@
       isGameOver = true;
       clearInterval(timerInterval);
       clearInterval(bonusInterval);
-      bodyEl.classList.remove('fever');
+      clearInterval(bgmInterval);
+      bodyEl.classList.remove('fever', 'god-mode');
       allInBtn.style.display = 'none';
 
       // ランクとネタテキスト判定
       let rank = "一般人（脳汁不足）";
       let neta = `60秒で ${taps} 回タップしました。指の運動不足です。もっと連打してください。`;
 
-      if (score >= 1e20) {
+      if (score >= 1e24) {
+        rank = "👾 宇宙サーバーを破壊せしバグ存在（上位0.0001%）";
+        neta = `60秒で ${taps} 回連打！あなたの指から発生したエネルギーで時空が歪み、スマホが異次元と通信を始めました。`;
+      } else if (score >= 1e20) {
         rank = "🌌 宇宙の真理を破壊せし者（上位0.001%）";
         neta = `60秒で ${taps} 回連打！あなたの指から発生した摩擦熱でスマホがプラズマ化しました。`;
       } else if (score >= 1e16) {
@@ -849,10 +1222,24 @@
       document.getElementById('res-score').textContent = finalScoreStr;
       document.getElementById('res-neta').textContent = neta;
 
-      // X共有リンク生成
-      const tweetText = `【脳汁測定結果🧠】\n記録：${finalScoreStr}\nランク：${rank}\n60秒で${taps}回連打して指がもげました。私を超えられる人類いる？\n#限界突破無限パリンパリン`;
-      const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
-      document.getElementById('x-share-btn').href = xUrl;
+      // X共有リンク＆テキスト生成（公開URLがある場合は自動添付）
+      const pageUrl = window.location.href.startsWith('http') ? `\n${window.location.href}` : '';
+      const tweetText = `【脳汁測定結果🧠】\n記録：${finalScoreStr}\nランク：${rank}\n60秒で${taps}回連打して指がもげました。私を超えられる人類いる？\n#限界突破無限パリンパリン${pageUrl}`;
+      const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+
+      const xBtn = document.getElementById('x-share-btn');
+      xBtn.href = xUrl;
+
+      const copyBtn = document.getElementById('copy-share-btn');
+      copyBtn.textContent = "📋 投稿文をコピーする";
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(tweetText);
+          copyBtn.textContent = "✅ コピー完了！Xに貼り付けてね";
+        } catch (err) {
+          copyBtn.textContent = "⚠️ 長押しでコピーしてください";
+        }
+      };
 
       resultModal.style.display = 'flex';
     }
@@ -887,13 +1274,18 @@
       multiplier = 1;
       feverGauge = 0;
       isFever = false;
+      isGodMode = false;
+      isBlackout = false;
       timeLeft = 60.0;
       allInUsed = false;
+      reviveUsed = false;
+      highestUnitLevel = 0;
       isGameOver = false;
       pitchStep = 0;
 
       timerEl.classList.remove('danger');
       scoreEl.classList.remove('score-rainbow');
+      bodyEl.classList.remove('fever', 'god-mode');
       orbTextEl.innerHTML = "ここを<br>連打しろ!!";
       orbSubEl.textContent = "タップで即スタート";
       resultModal.style.display = 'none';
