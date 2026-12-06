@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ドパガキ・インパクト | #限界突破無限パリンパリン</title>
+  <title>ドパガキ・インパクト #限界突破無限パリンパリン</title>
   <style>
     :root {
-      --bg-dark: #06060c;
+      --bg-dark: #06070d;
       --neon-cyan: #00f3ff;
       --neon-pink: #ff00aa;
       --neon-yellow: #ffe600;
       --neon-green: #00ff88;
       --neon-purple: #b829ff;
       --neon-red: #ff2a55;
-      --glass-bg: rgba(16, 18, 32, 0.78);
+      --glass-bg: rgba(14, 18, 34, 0.84);
       --glass-border: rgba(255, 255, 255, 0.16);
     }
 
@@ -45,7 +45,7 @@
       pointer-events: none;
     }
 
-    /* 画面オーバーレイ演出（イベント・オーバードライブ・神覚醒） */
+    /* 画面オーバーレイ演出（イベント・フィーバー・神覚醒） */
     #fx-overlay {
       position: fixed;
       inset: 0;
@@ -98,6 +98,38 @@
       to   { filter: brightness(1.32) saturate(1.6); }
     }
 
+    /* 終盤「全賭け2倍チャレンジ」赤いボタン */
+    #gamble-btn {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 86px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      padding: 14px 22px;
+      border-radius: 18px;
+      border: 3px solid #ffffff;
+      background: linear-gradient(135deg, #ff1133, #b8001f);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      box-shadow: 0 0 32px rgba(255, 17, 51, 0.95), 0 8px 20px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      animation: gamblePulse 0.35s infinite alternate ease-in-out;
+      white-space: nowrap;
+    }
+
+    #gamble-btn:active {
+      transform: translateX(-50%) scale(0.94);
+    }
+
+    @keyframes gamblePulse {
+      from { transform: translateX(-50%) scale(1); filter: brightness(1); }
+      to   { transform: translateX(-50%) scale(1.07); filter: brightness(1.3); }
+    }
+
     /* BLACKOUT 暗転レイヤー */
     #blackout-layer {
       position: fixed;
@@ -125,7 +157,7 @@
       padding: 0 20px;
     }
 
-    /* 共通スクリーンコンテナ（スマホ縦動画比率を意識した中央レイアウト） */
+    /* 共通スクリーンコンテナ */
     .screen {
       position: fixed;
       inset: 0;
@@ -326,7 +358,6 @@
       border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* スクロールフィード（ショート動画カード群） */
     #feed-viewport {
       position: absolute;
       inset: 0;
@@ -357,7 +388,6 @@
       z-index: 0;
     }
 
-    /* 上部HUD（ショート動画上部オーバーレイ） */
     .shorts-top-hud {
       position: absolute;
       top: 0;
@@ -371,7 +401,7 @@
 
     .hud-top-row {
       display: grid;
-      grid-template-columns: 82px 1fr 82px;
+      grid-template-columns: 74px 1fr 74px;
       gap: 6px;
       align-items: stretch;
     }
@@ -383,10 +413,13 @@
       border-radius: 14px;
       padding: 6px 8px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .hud-pill-label {
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       font-weight: 800;
       color: #94a3b8;
       letter-spacing: 0.06em;
@@ -415,17 +448,20 @@
 
     #hud-score {
       color: #ffffff;
-      font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+      font-size: clamp(1.38rem, 5.4vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: 0 2px 10px rgba(0, 243, 255, 0.45);
       transition: transform 0.06s ease, color 0.15s ease, text-shadow 0.15s ease;
     }
 
     #hud-score.rolling {
       color: var(--neon-yellow);
-      text-shadow: 0 0 14px rgba(255, 230, 0, 0.95), 0 0 26px rgba(255, 0, 170, 0.75);
-      transform: scale(1.09);
+      text-shadow: 0 0 18px rgba(255, 230, 0, 0.95), 0 0 32px rgba(255, 0, 170, 0.85);
+      transform: scale(1.12);
     }
 
     #hud-score.mega-vibe {
@@ -516,7 +552,6 @@
       transition: width 0.08s linear;
     }
 
-    /* パリンパリン対象パネル（各ショート動画の主役） */
     .shatter-target-card {
       position: relative;
       z-index: 2;
@@ -614,7 +649,6 @@
       transition: width 0.08s ease;
     }
 
-    /* 上スワイプ促進インジケーター */
     .swipe-up-prompt {
       margin-top: 14px;
       display: flex;
@@ -641,7 +675,6 @@
       to   { transform: translateY(-8px) scale(1.12); }
     }
 
-    /* ショート動画 右サイドバー（TikTok / Shorts風アクションバー） */
     .shorts-sidebar {
       position: absolute;
       right: 10px;
@@ -704,7 +737,6 @@
       transform: scale(0.92);
     }
 
-    /* ショート動画 下部キャプション＆ステータス表示 */
     .shorts-bottom-info {
       position: absolute;
       left: 14px;
@@ -766,7 +798,6 @@
       text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
-    /* 60秒シークバー（画面最下部） */
     .shorts-progress-track {
       position: absolute;
       left: 0;
@@ -785,7 +816,7 @@
     }
 
     /* =========================================
-       3. ボーナスオーブ（×5 / ×10 玉）
+       3. ボーナスオーブ（黄色玉 / 神覚醒弾）
        ========================================= */
     .bonus-orb {
       position: fixed;
@@ -804,19 +835,14 @@
       border: 2.5px solid #ffffff;
     }
 
-    .bonus-orb.orb-5x {
-      background: radial-gradient(circle at 30% 30%, #ffffff, #00f3ff 45%, #0066ff 100%);
-      color: #020817;
-      box-shadow: 0 0 24px rgba(0, 243, 255, 0.95), inset 0 0 12px #ffffff;
-    }
-
     .bonus-orb.orb-10x {
-      background: radial-gradient(circle at 30% 30%, #ffffff, #ffe600 45%, #ff5500 100%);
+      width: 76px;
+      height: 76px;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #ffe600 45%, #ff9900 100%);
       color: #1a0500;
-      box-shadow: 0 0 30px rgba(255, 230, 0, 1), inset 0 0 14px #ffffff;
+      box-shadow: 0 0 32px rgba(255, 230, 0, 1), inset 0 0 14px #ffffff;
     }
 
-    /* 特別出現「神覚醒」の弾（オーブ） */
     .bonus-orb.orb-god {
       width: 82px;
       height: 82px;
@@ -834,7 +860,7 @@
     }
 
     .bonus-orb-mult {
-      font-size: 1.22rem;
+      font-size: 1.15rem;
       line-height: 1;
     }
 
@@ -957,7 +983,6 @@
       100% { transform: translate(2px, 3px); }
     }
 
-    /* 追加演出：画面ヒットシェイク・衝撃波・ガラス破片・コメント弾幕 */
     @keyframes screenImpactShake {
       0% { transform: translate(0, 0) scale(1); }
       20% { transform: translate(-6px, 5px) scale(1.015); }
@@ -1004,7 +1029,6 @@
       100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(var(--srot)) scale(0.3); }
     }
 
-    /* ショート動画風・画面左下に流れるライブコメント演出 */
     .live-danmaku-layer {
       position: absolute;
       left: 14px;
@@ -1060,7 +1084,6 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* コンボ＆桁突破フラッシュリング */
     #screen-flash {
       position: fixed;
       inset: 0;
@@ -1115,13 +1138,14 @@
     }
 
     .result-score-value {
-      font-size: clamp(1.75rem, 7vw, 2.55rem);
+      font-size: clamp(2.15rem, 8.5vw, 3.1rem);
       font-weight: 900;
-      line-height: 1.15;
-      margin: 4px 0 12px;
+      line-height: 1.12;
+      margin: 4px 0 14px;
       background: linear-gradient(90deg, #ffffff, var(--neon-yellow), var(--neon-cyan));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 230, 0, 0.35));
       word-break: break-all;
     }
 
@@ -1217,6 +1241,9 @@
   <!-- 脳汁「掛け算ステップ爆発」表示 -->
   <div id="mult-explosion-box"></div>
 
+  <!-- 終盤の「全賭け2倍チャレンジ」赤いボタン（残り7.0秒〜1.5秒） -->
+  <button id="gamble-btn">🎰 全賭け2倍チャレンジ!!<br><span style="font-size:0.72rem;font-weight:800;">65%でスコア2倍 / 35%で半分！</span></button>
+
   <!-- ラスト3秒巨大カウントダウン -->
   <div id="final-countdown">3</div>
 
@@ -1230,7 +1257,7 @@
       <p class="game-subtitle">
         <strong>連打でガラスをパリンパリン破壊</strong>して、<br>
         <strong>上スワイプ（スクロール）</strong>で次の動画へ無限突入！<br>
-        神覚醒＆×5・×10玉で<strong>「𥝱（じょ）」</strong>の領域を目指せ！
+        FEVER確変・黄色玉×2・全賭けチャレンジで<strong>「無量大数」</strong>を目指せ！
       </p>
 
       <div class="stats-grid">
@@ -1293,7 +1320,7 @@
 
         <div class="hud-sub-row">
           <div class="mult-chip" id="hud-mult-box">倍率 <span id="hud-mult">×1</span></div>
-          <div class="phase-chip" id="hud-phase">START</div>
+          <div class="phase-chip" id="hud-phase">FEVER:0% | 基礎:1</div>
         </div>
 
         <div class="combo-bar-track">
@@ -1326,16 +1353,16 @@
       <!-- 下部キャプション＆ステータス表示 -->
       <div class="shorts-bottom-info">
         <div class="status-banner-pill god" id="god-status-card" style="display:none;">
-          <span>👑 神覚醒 (倍率 ×1万倍!!)</span>
+          <span>👑 神覚醒 (倍率 ×10万倍!!)</span>
           <span id="god-timer-text">6.0s</span>
         </div>
         <div class="status-banner-pill orb" id="orb-status-card" style="display:none;">
-          <span id="orb-status-text">🔮 玉ブースト</span>
-          <span id="orb-timer-text">4.0s</span>
+          <span id="orb-status-text">🟡 黄色玉×2 獲得済</span>
+          <span id="orb-timer-text">×1</span>
         </div>
         <div class="status-banner-pill od" id="od-status-card" style="display:none;">
-          <span>🔥 OVERDRIVE (×10)</span>
-          <span id="od-timer-text">10.0s</span>
+          <span>🔥 FEVER確変中 (倍率×5 / 10タップ毎+3)</span>
+          <span id="od-timer-text">6.0s</span>
         </div>
         <div class="status-banner-pill event" id="event-status-card" style="display:none;">
           <span id="event-status-text">⚡ EVENT</span>
@@ -1397,7 +1424,8 @@
 
 <script>
 // ============================================================================
-// 1. 日本語漢字単位フォーマッター（万・億・兆・京・垓・𥝱・穣・溝…）
+// 1. 日本語漢字単位フォーマッター（万・億・兆・京・垓・𥝱・穣・溝・澗・正・載・極・恒河沙・阿僧祇・那由他・不可思議・無量大数）
+//    最も大きい上位2つの単位（例：842京5000兆）を表示
 // ============================================================================
 const JP_UNITS = [
   '', '万', '億', '兆', '京', '垓', '𥝱', '穣', '溝', '澗',
@@ -1405,18 +1433,17 @@ const JP_UNITS = [
 ];
 
 function formatJpNumber(num) {
-  if (!isFinite(num) || isNaN(num)) return '9999𥝱';
-  const MAX_JO = 9.999e27;
-  const n = Math.min(Math.floor(Math.abs(num)), MAX_JO);
+  if (!isFinite(num) || isNaN(num)) return '9999無量大数';
+  const MAX_VAL = 9.999e71;
+  const n = Math.min(Math.floor(Math.abs(num)), MAX_VAL);
   if (n < 10000) return n.toString();
 
-  const expStr = n.toExponential(12);
+  const expStr = n.toExponential(15);
   const match = expStr.match(/^(\d(?:\.\d+)?)e\+(\d+)$/);
   if (!match) return n.toString();
 
   const exponent = parseInt(match[2], 10);
-  // 最高単位を「𥝱（index 6）」までに制限
-  const unitIndex = Math.min(Math.floor(exponent / 4), 6);
+  const unitIndex = Math.min(Math.floor(exponent / 4), JP_UNITS.length - 1);
 
   const unitPower = Math.pow(10, unitIndex * 4);
   const mainVal = Math.min(9999, Math.floor(n / unitPower));
@@ -1434,7 +1461,7 @@ function formatJpNumber(num) {
 }
 
 function formatJpMult(mult) {
-  if (!isFinite(mult) || isNaN(mult)) return '9999𥝱';
+  if (!isFinite(mult) || isNaN(mult)) return '9999無量大数';
   if (mult < 10000) {
     return Number.isInteger(mult) ? mult.toString() : mult.toFixed(1);
   }
@@ -1649,7 +1676,7 @@ const TARGET_THEMES = [
   { icon: '👑', name: '黄金インゴットガラス', color: '#ffe600', hpBase: 10, caption: '【神回】黄金ガラス割ったら倍率がバグったｗｗ #限界突破' },
   { icon: '📺', name: 'バグモニター', color: '#b829ff', hpBase: 7, caption: '画面ぶっ壊して次のショート動画へスクロールしろ！' },
   { icon: '🧊', name: '超硬質アイスブロック', color: '#00ff88', hpBase: 9, caption: 'パリンパリン音MAX推奨！上スワイプで無限ループ！' },
-  { icon: '🔮', name: '次元コアガラス', color: '#ff2a55', hpBase: 12, caption: '次元コア破壊で京・垓・𥝱の世界へ突入！！' }
+  { icon: '🔮', name: '次元コアガラス', color: '#ff2a55', hpBase: 12, caption: '次元コア破壊で京・垓・𥝱・無量大数の世界へ突入！！' }
 ];
 
 let feedIndexCounter = 0;
@@ -1708,12 +1735,12 @@ function createShortSlideElement(index) {
 // 5. ゲーム状態管理＆ランダムイベント・神覚醒
 // ============================================================================
 const RANDOM_EVENTS = [
-  { id: 'JACKPOT', name: '🎰 JACKPOT!!', desc: '5秒間 獲得スコア 50倍!!', duration: 5.0 },
+  { id: 'JACKPOT', name: '🎰 JACKPOT!!', desc: '5秒間 獲得スコア 20倍!!', duration: 5.0 },
   { id: 'GLITCH', name: '👾 GLITCH!!', desc: '5秒間 ターゲットが暴れまわる！', duration: 5.0 },
   { id: 'RAINBOW_RUSH', name: '🌈 RAINBOW RUSH!!', desc: '3秒間 タップごとに超ボーナス加算！', duration: 3.0 },
-  { id: 'TIME_CRISIS', name: '⏳ TIME CRISIS!!', desc: '5秒間 時間減少1/2 ＆ スコア20倍！', duration: 5.0 },
+  { id: 'TIME_CRISIS', name: '⏳ TIME CRISIS!!', desc: '5秒間 時間減少1/2 ＆ スコア10倍！', duration: 5.0 },
   { id: 'BLACKOUT', name: '🌑 BLACKOUT!!', desc: '5秒間 暗転！連打回数×超ボーナス！', duration: 5.0 },
-  { id: 'OVERFLOW', name: '⚡ OVERFLOW!!', desc: '3秒間 限界突破 スコア100倍!!', duration: 3.0 }
+  { id: 'OVERFLOW', name: '⚡ OVERFLOW!!', desc: '3秒間 限界突破 スコア40倍!!', duration: 3.0 }
 ];
 
 let fxEnabled = true;
@@ -1745,6 +1772,7 @@ const dom = {
   eventStatusCard: document.getElementById('event-status-card'),
   eventStatusText: document.getElementById('event-status-text'),
   eventTimerText: document.getElementById('event-timer-text'),
+  gambleBtn: document.getElementById('gamble-btn'),
   feedCreator: document.getElementById('feed-creator'),
   feedCaption: document.getElementById('feed-caption'),
   fxOverlay: document.getElementById('fx-overlay'),
@@ -1761,6 +1789,7 @@ const dom = {
 const gameState = {
   isPlaying: false,
   timeLeft: 60.0,
+  elapsedTime: 0,
   score: 0,
   displayScore: 0,
   rollTickCooldown: 0,
@@ -1774,18 +1803,19 @@ const gameState = {
   lastTapTimestamp: 0,
   comboTimeoutMs: 1350,
 
+  permanentMult: 1,
+  yellowOrbCount: 0,
+  gambleUsed: false,
+
+  feverGauge: 0,
   overdriveActive: false,
   overdriveTimeLeft: 0,
-  overdriveTriggeredForCurrentChain: false,
 
-  // 神覚醒（GOD AWAKENING）状態
   godAwakeningActive: false,
   godAwakeningTimeLeft: 0,
   godOrbSpawnCooldown: 11.0,
 
-  orbBoostMult: 0,
-  orbBoostTimeLeft: 0,
-  orbSpawnCooldown: 1.8,
+  orbSpawnCooldown: 2.2,
   activeOrbs: [],
 
   activeEvent: null,
@@ -1804,11 +1834,12 @@ const gameState = {
 };
 
 // ============================================================================
-// 6. UIレンダリング＆エフェクト生成
+// 6. 画面切り替え・タイトル統計・ビジュアル演出ヘルパー
 // ============================================================================
 function switchScreen(name) {
-  Object.values(dom.screens).forEach(s => s.classList.remove('active'));
-  dom.screens[name].classList.add('active');
+  Object.entries(dom.screens).forEach(([key, el]) => {
+    if (el) el.classList.toggle('active', key === name);
+  });
 }
 
 function renderTitleStats() {
@@ -1825,44 +1856,52 @@ function renderTitleStats() {
     const isUnlocked = saveData.unlockedAchievements.includes(ach.id);
     if (isUnlocked) unlockedCount++;
     const chip = document.createElement('span');
-    chip.className = `ach-chip ${isUnlocked ? 'unlocked' : ''}`;
-    chip.textContent = isUnlocked ? `🏆 ${ach.title}` : `🔒 ${ach.title}`;
+    chip.className = 'ach-chip' + (isUnlocked ? ' unlocked' : '');
+    chip.textContent = (isUnlocked ? '🏅 ' : '🔒 ') + ach.title;
     listEl.appendChild(chip);
   });
 
   document.getElementById('ach-progress-text').textContent = `${unlockedCount} / ${ACHIEVEMENTS_DEF.length}`;
 }
 
+let bannerTimeout = null;
 function showBanner(title, desc) {
   dom.bannerTitle.textContent = title;
   dom.bannerDesc.textContent = desc;
   dom.eventBanner.classList.remove('show');
   void dom.eventBanner.offsetWidth;
   dom.eventBanner.classList.add('show');
+
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => {
+    dom.eventBanner.classList.remove('show');
+  }, 1500);
 }
 
-function spawnScorePopup(x, y, points, color = '#ffffff', isCritical = false) {
-  const popup = document.createElement('div');
-  popup.className = 'score-popup';
-  popup.textContent = `+${formatJpNumber(points)}`;
-  popup.style.left = `${x}px`;
-  popup.style.top = `${y}px`;
-  popup.style.color = color;
-  if (isCritical) popup.style.fontSize = '1.65rem';
-  document.body.appendChild(popup);
-  setTimeout(() => popup.remove(), 660);
+function spawnScorePopup(x, y, amount, color = '#ffffff', isBig = false) {
+  if (!fxEnabled) return;
+  const el = document.createElement('div');
+  el.className = 'score-popup';
+  el.textContent = `+${formatJpNumber(amount)}`;
+  el.style.left = `${x + (Math.random() - 0.5) * 32}px`;
+  el.style.top = `${y - 10}px`;
+  el.style.color = color;
+  if (isBig) el.style.fontSize = '1.6rem';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 660);
 }
 
-function spawnTapParticles(x, y, color, count = 8) {
+function spawnTapParticles(x, y, color = '#00f3ff', count = 7) {
   if (!fxEnabled) return;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
     p.className = 'tap-particle';
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-    const dist = 45 + Math.random() * 75;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const dist = 36 + Math.random() * 65;
     p.style.left = `${x}px`;
     p.style.top = `${y}px`;
     p.style.backgroundColor = color;
+    p.style.boxShadow = `0 0 8px ${color}`;
     p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
     p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
     document.body.appendChild(p);
@@ -1870,7 +1909,23 @@ function spawnTapParticles(x, y, color, count = 8) {
   }
 }
 
-// 追加演出関数群：衝撃波・ガラス破片飛散・画面シェイク・閃光・ライブコメント弾幕
+function triggerScreenShake() {
+  if (!fxEnabled) return;
+  const frame = document.querySelector('.shorts-frame');
+  if (!frame) return;
+  frame.classList.remove('impact-shake');
+  void frame.offsetWidth;
+  frame.classList.add('impact-shake');
+}
+
+function triggerScreenFlash(alpha = 0.45) {
+  if (!fxEnabled || !dom.screenFlash) return;
+  dom.screenFlash.style.opacity = alpha;
+  setTimeout(() => {
+    if (dom.screenFlash) dom.screenFlash.style.opacity = '0';
+  }, 75);
+}
+
 function spawnShockwave(x, y, color = '#00f3ff') {
   if (!fxEnabled) return;
   const ring = document.createElement('div');
@@ -1888,94 +1943,70 @@ function spawnGlassShards(x, y, color = '#ffffff', count = 14) {
   for (let i = 0; i < count; i++) {
     const shard = document.createElement('div');
     shard.className = 'glass-shard';
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-    const dist = 90 + Math.random() * 160;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 70 + Math.random() * 140;
     const rot = (Math.random() - 0.5) * 720;
     shard.style.left = `${x}px`;
     shard.style.top = `${y}px`;
     shard.style.color = color;
-    shard.style.borderBottomColor = i % 2 === 0 ? '#ffffff' : color;
+    shard.style.borderBottomColor = color;
     shard.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
-    shard.style.setProperty('--sy', `${Math.sin(angle) * dist + 60}px`);
+    shard.style.setProperty('--sy', `${Math.sin(angle) * dist + 40}px`);
     shard.style.setProperty('--srot', `${rot}deg`);
     document.body.appendChild(shard);
     setTimeout(() => shard.remove(), 740);
   }
 }
 
-function triggerScreenShake() {
+let multExpTimers = [];
+function triggerMultiplyExplosion(baseVal, multVal, totalVal, label = 'BREAK') {
   if (!fxEnabled) return;
-  const frame = document.querySelector('.shorts-frame');
-  if (!frame) return;
-  frame.classList.remove('impact-shake');
-  void frame.offsetWidth;
-  frame.classList.add('impact-shake');
-}
-
-function triggerScreenFlash(opacity = 0.45) {
-  if (!fxEnabled || !dom.screenFlash) return;
-  dom.screenFlash.style.opacity = opacity.toString();
-  setTimeout(() => {
-    dom.screenFlash.style.opacity = '0';
-  }, 60);
-}
-
-// 脳汁「段階的掛け算爆発」演出（例: 基礎値 → ×倍率 → 最終獲得額!!）
-function triggerMultiplyExplosion(baseVal, multVal, finalVal, label = 'SHATTER BONUS') {
   const box = document.getElementById('mult-explosion-box');
   if (!box) return;
-  box.innerHTML = '';
+
+  multExpTimers.forEach(t => clearTimeout(t));
+  multExpTimers = [];
+
   box.style.display = 'block';
+  box.innerHTML = `<div class="mult-step-line" style="font-size:1.25rem;color:#00f3ff;">${label}: ${formatJpNumber(baseVal)}</div>`;
+  sound.playStepMultiply(0);
 
-  const steps = [
-    { text: `${label}: ${formatJpNumber(baseVal)}`, color: '#00f3ff', size: '1.15rem', delay: 0 },
-    { text: `× ${formatJpMult(multVal)} 倍!!`, color: '#ffe600', size: '1.65rem', delay: 130 },
-    { text: `＝ ＋${formatJpNumber(finalVal)}!!`, color: '#ff00aa', size: '2.1rem', delay: 270 }
-  ];
+  multExpTimers.push(setTimeout(() => {
+    box.innerHTML += `<div class="mult-step-line" style="font-size:1.55rem;color:#ff00aa;">× ${formatJpMult(multVal)}!!</div>`;
+    sound.playStepMultiply(1);
+  }, 110));
 
-  steps.forEach((st, idx) => {
-    setTimeout(() => {
-      if (!gameState.isPlaying) return;
-      const line = document.createElement('div');
-      line.className = 'mult-step-line';
-      line.textContent = st.text;
-      line.style.color = st.color;
-      line.style.fontSize = st.size;
-      box.appendChild(line);
-      sound.playStepMultiply(idx);
-      if (idx === 2) {
-        triggerScreenFlash(0.32);
-        spawnShockwave(window.innerWidth / 2, window.innerHeight * 0.34, '#ffe600');
-      }
-    }, st.delay);
-  });
+  multExpTimers.push(setTimeout(() => {
+    box.innerHTML += `<div class="mult-step-line" style="font-size:2.05rem;color:#ffe600;">＝ ＋${formatJpNumber(totalVal)}!!</div>`;
+    sound.playStepMultiply(2);
+  }, 230));
 
-  setTimeout(() => {
+  multExpTimers.push(setTimeout(() => {
     box.style.display = 'none';
     box.innerHTML = '';
-  }, 1150);
+  }, 880));
 }
 
-const VIEWER_NAMES = ['ドパガキ民', '連打ニキ', 'パリン中毒', '脳汁MAX', '限界突破勢', '深夜テンション', '音割れ視聴者'];
-const VIEWER_COMMENTS = [
+const DANMAKU_USERS = ['脳汁太郎', 'パリン職人', '限界突破民', '指先バグ勢', '無量大数ニキ', 'ガラス割りたい', '覚醒待ち'];
+const DANMAKU_LINES = [
   'パリンパリン音気持ちよすぎｗｗ',
-  '指の速度バグってて草',
-  'もっと割ってくれ！！',
-  '倍率が宇宙に行ってるｗｗｗ',
-  '脳汁ドバドバ出た',
-  '上スワイプ気持ちえええ！',
+  '指が追いつかない！！',
+  '倍率インフレやばすぎて草',
+  '上スワイプのテンポ最高！',
   '神覚醒きたああああ！！',
-  'どこまで桁増えるんだよｗｗ'
+  '無量大数いけるぞこれ！！',
+  'スマホ熱くなってきたｗｗｗ'
 ];
 
 function pushLiveDanmaku(customText = null, isSuperchat = false) {
-  if (!dom.danmakuLayer) return;
-  const msgEl = document.createElement('div');
-  msgEl.className = `danmaku-msg ${isSuperchat ? 'superchat' : ''}`;
-  const user = VIEWER_NAMES[Math.floor(Math.random() * VIEWER_NAMES.length)];
-  const text = customText || VIEWER_COMMENTS[Math.floor(Math.random() * VIEWER_COMMENTS.length)];
-  msgEl.innerHTML = `<span class="user">@${user}:</span>${text}`;
-  dom.danmakuLayer.appendChild(msgEl);
+  if (!fxEnabled || !dom.danmakuLayer) return;
+  const user = DANMAKU_USERS[Math.floor(Math.random() * DANMAKU_USERS.length)];
+  const text = customText || DANMAKU_LINES[Math.floor(Math.random() * DANMAKU_LINES.length)];
+
+  const item = document.createElement('div');
+  item.className = 'danmaku-msg' + (isSuperchat ? ' superchat' : '');
+  item.innerHTML = `<span class="user">@${user}:</span>${text}`;
+  dom.danmakuLayer.appendChild(item);
 
   while (dom.danmakuLayer.children.length > 4) {
     dom.danmakuLayer.removeChild(dom.danmakuLayer.firstChild);
@@ -1983,7 +2014,7 @@ function pushLiveDanmaku(customText = null, isSuperchat = false) {
 }
 
 // ============================================================================
-// 7. ×5 / ×10 ボーナス玉（オーブ）システム
+// 7. 黄色い「倍率 ×2!!」ボーナス玉＆特別「神覚醒」弾システム
 // ============================================================================
 function clearAllOrbs() {
   gameState.activeOrbs.forEach(orb => orb.el.remove());
@@ -1991,27 +2022,24 @@ function clearAllOrbs() {
 }
 
 function spawnBonusOrb() {
-  if (!gameState.isPlaying || gameState.activeOrbs.length >= 3) return;
+  if (!gameState.isPlaying || gameState.activeOrbs.length >= 2) return;
   if (gameState.activeEvent && gameState.activeEvent.id === 'BLACKOUT') return;
-
-  const is10x = Math.random() < 0.38;
-  const multValue = is10x ? 10 : 5;
 
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const x = Math.max(54, Math.min(w - 78, w * (0.18 + Math.random() * 0.62)));
-  const y = Math.max(130, Math.min(h - 140, h * (0.24 + Math.random() * 0.48)));
+  const x = Math.max(58, Math.min(w - 82, w * (0.18 + Math.random() * 0.62)));
+  const y = Math.max(135, Math.min(h - 145, h * (0.24 + Math.random() * 0.48)));
 
   const orbEl = document.createElement('div');
-  orbEl.className = `bonus-orb ${is10x ? 'orb-10x' : 'orb-5x'}`;
+  orbEl.className = 'bonus-orb orb-10x';
   orbEl.style.left = `${x}px`;
   orbEl.style.top = `${y}px`;
   orbEl.innerHTML = `
-    <span class="bonus-orb-mult">×${multValue}</span>
-    <span class="bonus-orb-sub">TAP!</span>
+    <span class="bonus-orb-mult" style="font-size:1.05rem;">倍率×2!!</span>
+    <span class="bonus-orb-sub">+25%BONUS</span>
   `;
 
-  const orbObj = { el: orbEl, mult: multValue, isGod: false, life: 2.8, collected: false };
+  const orbObj = { el: orbEl, isGod: false, life: 3.0, collected: false };
 
   const collectHandler = (e) => {
     e.preventDefault();
@@ -2019,19 +2047,21 @@ function spawnBonusOrb() {
     if (orbObj.collected || !gameState.isPlaying) return;
     orbObj.collected = true;
 
-    gameState.orbBoostMult += multValue;
-    gameState.orbBoostTimeLeft = 4.5;
+    gameState.permanentMult *= 2;
+    gameState.yellowOrbCount++;
+    const bonus25 = Math.floor(gameState.score * 0.25);
+    gameState.score += bonus25;
 
     const rect = orbEl.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
 
-    spawnTapParticles(cx, cy, is10x ? '#ffe600' : '#00f3ff', 14);
-    spawnShockwave(cx, cy, is10x ? '#ffe600' : '#00f3ff');
-    triggerScreenFlash(0.28);
-    pushLiveDanmaku(`×${multValue}玉ナイス回収！！`, true);
-    sound.playOrbCollect(multValue);
-    showBanner(`🔮 ×${multValue} 玉GET!!`, `現在オーブ倍率 +×${gameState.orbBoostMult}！`);
+    spawnTapParticles(cx, cy, '#ffe600', 18);
+    spawnShockwave(cx, cy, '#ffe600');
+    triggerScreenFlash(0.35);
+    pushLiveDanmaku(`🟡 倍率×2玉GET!! 倍率2倍＆所持スコア+25%(+${formatJpNumber(bonus25)})！`, true);
+    sound.playOrbCollect(10);
+    showBanner('🟡 倍率 ×2!! 発動！', `現在倍率 ×${formatJpMult(calculateCurrentMultiplier())} ＋ スコア25%加算！`);
 
     orbEl.remove();
     gameState.activeOrbs = gameState.activeOrbs.filter(o => o !== orbObj);
@@ -2043,7 +2073,6 @@ function spawnBonusOrb() {
   gameState.activeOrbs.push(orbObj);
 }
 
-// ときどき出現する特別な弾「神覚醒オーブ」を生成
 function spawnGodAwakeningOrb() {
   if (!gameState.isPlaying) return;
   if (gameState.activeEvent && gameState.activeEvent.id === 'BLACKOUT') return;
@@ -2121,20 +2150,20 @@ function advanceToNextShort() {
   const outgoing = gameState.currentSlide;
   const incoming = gameState.nextSlide;
 
-  // スクロールボーナス付与（最大目安が「𥝱」に収まるようスケーリング調整）
   gameState.scrollCount++;
+  const basePt = calculateBasePoint();
   const mult = calculateCurrentMultiplier();
-  const baseScrollBonus = outgoing.shattered ? 1500 : 250;
-  const scrollGain = Math.floor(baseScrollBonus * mult * Math.pow(1.42, Math.min(gameState.scrollCount, 24)));
+  const scrollMultFactor = outgoing.shattered ? 15 : 5;
+  const scrollGain = Math.floor(basePt * mult * scrollMultFactor);
   const totalRelease = scrollGain + gameState.pendingChargeScore;
   gameState.pendingChargeScore = 0;
-  gameState.score = Math.min(9.999e24, gameState.score + totalRelease);
+  gameState.score += totalRelease;
 
   sound.playSwipe();
   spawnShockwave(window.innerWidth / 2, window.innerHeight * 0.5, outgoing.theme.color);
   if (outgoing.shattered) {
     pushLiveDanmaku(`動画#${outgoing.index + 1} 完膚なきまでに粉砕！一括解放！`, false);
-    triggerMultiplyExplosion(baseScrollBonus, mult, totalRelease, 'SWIPE RELEASE');
+    triggerMultiplyExplosion(Math.floor(basePt * scrollMultFactor), mult, totalRelease, 'SWIPE RELEASE');
   }
   spawnScorePopup(
     window.innerWidth / 2,
@@ -2144,7 +2173,6 @@ function advanceToNextShort() {
     outgoing.shattered
   );
 
-  // スライド遷移アニメーション
   outgoing.el.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
   incoming.el.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
   outgoing.el.style.transform = 'translateY(-100%)';
@@ -2162,18 +2190,15 @@ function advanceToNextShort() {
   }, 245);
 }
 
-// タッチ・マウスでの上スワイプ＆ホイールスクロール検出
 function setupFeedGestureControls() {
   const viewport = dom.feedViewport;
   let pointerActive = false;
-  let startX = 0;
   let startY = 0;
   let moved = false;
 
   viewport.addEventListener('pointerdown', (e) => {
     if (!gameState.isPlaying) return;
     pointerActive = true;
-    startX = e.clientX;
     startY = e.clientY;
     moved = false;
   });
@@ -2183,7 +2208,6 @@ function setupFeedGestureControls() {
     const dy = e.clientY - startY;
     if (Math.abs(dy) > 16) {
       moved = true;
-      // 指に追従するリアルなショート動画プレビュー引き上げ
       if (dy < 0 && gameState.currentSlide && gameState.nextSlide) {
         const pct = Math.max(-45, (dy / window.innerHeight) * 100);
         gameState.currentSlide.el.style.transition = 'none';
@@ -2200,13 +2224,11 @@ function setupFeedGestureControls() {
     if (!gameState.isPlaying) return;
 
     const dy = e.clientY - startY;
-    // 48px以上の上スワイプ（フリック）で次の動画へ！
     if (dy <= -48 && !gameState.isTransitioning) {
       advanceToNextShort();
       return;
     }
 
-    // スワイプ未満なら位置を戻し、タップ（連打）として処理
     if (gameState.currentSlide && gameState.nextSlide && !gameState.isTransitioning) {
       gameState.currentSlide.el.style.transition = 'transform 0.15s ease';
       gameState.nextSlide.el.style.transition = 'transform 0.15s ease';
@@ -2222,7 +2244,6 @@ function setupFeedGestureControls() {
   viewport.addEventListener('pointerup', handlePointerRelease);
   viewport.addEventListener('pointercancel', handlePointerRelease);
 
-  // PCマウスホイール下回転でも次のショート動画へスクロール
   let wheelLock = false;
   viewport.addEventListener('wheel', (e) => {
     if (!gameState.isPlaying || wheelLock) return;
@@ -2235,43 +2256,35 @@ function setupFeedGestureControls() {
 }
 
 // ============================================================================
-// 9. コアゲームロジック（タップ・破壊・神覚醒・倍率計算）
+// 9. コアゲームロジック（基礎点・永続倍率・FEVER確変・クリティカル・神覚醒）
 // ============================================================================
-function getComboMultiplier(combo) {
-  if (combo >= 300) return 50.0;
-  if (combo >= 200) return 25.0;
-  if (combo >= 100) return 10.0;
-  if (combo >= 50) return 5.0;
-  if (combo >= 30) return 3.0;
-  if (combo >= 10) return 2.0;
-  return 1.0;
+function calculateBasePoint() {
+  const timeGrowth = Math.pow(1.13, gameState.elapsedTime);
+  const tapGrowth = 1 + (gameState.taps * 0.05) + Math.pow(gameState.taps / 40, 2);
+  return Math.max(1, timeGrowth * tapGrowth);
 }
 
 function calculateCurrentMultiplier() {
-  const comboMult = getComboMultiplier(gameState.combo);
-  // スクロール進捗＋神覚醒弾タップで最高目安が「𥝱（10^24）」前後になるバランスに調整
-  const scrollMult = Math.pow(1.34, Math.min(gameState.scrollCount, 24));
-  let specialMult = scrollMult;
-  if (gameState.overdriveActive) specialMult *= 5.0;
-  // 神覚醒の弾をタップすると倍率が ×100,000倍（10万倍）に跳ね上がる！
-  if (gameState.godAwakeningActive) specialMult *= 100000.0;
+  let mult = gameState.permanentMult;
+  if (gameState.overdriveActive) mult *= 5.0;
+  if (gameState.godAwakeningActive) mult *= 100000.0;
   if (gameState.activeEvent) {
     const evId = gameState.activeEvent.id;
-    if (evId === 'JACKPOT') specialMult *= 20.0;
-    else if (evId === 'TIME_CRISIS') specialMult *= 10.0;
-    else if (evId === 'OVERFLOW') specialMult *= 40.0;
+    if (evId === 'JACKPOT') mult *= 20.0;
+    else if (evId === 'TIME_CRISIS') mult *= 10.0;
+    else if (evId === 'OVERFLOW') mult *= 40.0;
   }
-  if (gameState.timeLeft <= 10.0 && gameState.timeLeft > 0) specialMult *= 2.5;
-  if (gameState.orbBoostMult > 0) specialMult *= (1 + gameState.orbBoostMult * 0.4);
-  return Math.min(9.999e24, Math.round(comboMult * specialMult * 10) / 10);
+  return Math.round(mult * 10) / 10;
 }
 
 function triggerOverdrive() {
   gameState.overdriveActive = true;
-  gameState.overdriveTimeLeft = 10.0;
-  gameState.overdriveTriggeredForCurrentChain = true;
+  gameState.overdriveTimeLeft = 6.0;
+  gameState.feverGauge = 100;
   updateOverlayEffects();
-  showBanner('🔥 OVERDRIVE!!', '100コンボ突破！10秒間 スコア5倍！');
+  triggerScreenFlash(0.45);
+  pushLiveDanmaku('🔥 FEVER（確変）突入！！6秒間 倍率5倍＆10タップ毎+3！！', true);
+  showBanner('🔥 FEVER（確変）突入!!', '6秒間 倍率5倍!! ＆ 10タップごとに倍率+3！');
   sound.playOverdrive();
 }
 
@@ -2311,7 +2324,6 @@ function updateOverlayEffects() {
 
 function startRandomEvent() {
   const candidates = RANDOM_EVENTS.filter(ev => ev.id !== gameState.lastEventId);
-  // 1回目のイベント、または一定確率で「暗転（BLACKOUT）」が発生しやすいように優先抽選
   let chosen;
   if (gameState.eventsTriggeredCount === 0 || (gameState.lastEventId !== 'BLACKOUT' && Math.random() < 0.35)) {
     chosen = RANDOM_EVENTS.find(ev => ev.id === 'BLACKOUT') || candidates[0];
@@ -2351,8 +2363,8 @@ function endCurrentEvent() {
 
   if (endedId === 'BLACKOUT') {
     dom.blackoutLayer.classList.remove('active');
-    const bonus = gameState.blackoutTaps * 100 * Math.pow(1.42, Math.min(gameState.scrollCount, 24));
-    gameState.score = Math.min(9.999e24, gameState.score + bonus);
+    const bonus = Math.floor(gameState.blackoutTaps * calculateBasePoint() * calculateCurrentMultiplier() * 2);
+    gameState.score += bonus;
     showBanner('✨ BLACKOUT解除！', `${gameState.blackoutTaps}回連打ボーナス +${formatJpNumber(bonus)}点！`);
   }
 
@@ -2375,29 +2387,34 @@ function handlePanelTap(clientX, clientY) {
   const now = performance.now();
   gameState.taps++;
 
+  if (gameState.taps % 10 === 0) {
+    const addMult = gameState.overdriveActive ? 3 : 1;
+    gameState.permanentMult += addMult;
+    spawnShockwave(clientX, clientY, '#ffe600');
+    spawnScorePopup(clientX, clientY - 42, addMult, '#ffe600', true);
+    if (gameState.taps % 50 === 0) {
+      pushLiveDanmaku(`⚡ ${gameState.taps}タップ達成！永続倍率さらに+${addMult}！`, true);
+    }
+  }
+
   if (gameState.activeEvent && gameState.activeEvent.id === 'BLACKOUT') {
     gameState.blackoutTaps++;
   }
 
   if (gameState.lastTapTimestamp > 0 && (now - gameState.lastTapTimestamp) > gameState.comboTimeoutMs) {
     gameState.combo = 0;
-    gameState.overdriveTriggeredForCurrentChain = false;
   }
   gameState.lastTapTimestamp = now;
   gameState.combo++;
   if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
 
-  if (gameState.combo >= 100 && !gameState.overdriveTriggeredForCurrentChain && !gameState.overdriveActive) {
-    triggerOverdrive();
+  if (!gameState.overdriveActive) {
+    gameState.feverGauge = Math.min(100, gameState.feverGauge + 2.5);
+    if (gameState.feverGauge >= 100) {
+      triggerOverdrive();
+    }
   }
 
-  // コンボ50刻みマイルストーン演出
-  if (gameState.combo > 0 && gameState.combo % 50 === 0) {
-    spawnShockwave(clientX, clientY, '#00ff88');
-    pushLiveDanmaku(`🔥 ${gameState.combo} COMBO突破！！勢い止まらん！`, true);
-  }
-
-  // スライド内ガラスパネルへのダメージ処理
   const slide = gameState.currentSlide;
   let shatterBonus = 0;
   if (slide && !slide.shattered) {
@@ -2420,11 +2437,12 @@ function handlePanelTap(clientX, clientY) {
       slide.hpStatusEl.textContent = 'SHATTERED!';
       slide.promptEl.classList.add('ready');
       slide.promptEl.innerHTML = '<span>▲▲ SWIPE UP!! 次へスクロール！ ▲▲</span>';
-      const rawShatterBase = 600 * Math.pow(1.38, Math.min(gameState.scrollCount, 24));
-      shatterBonus = rawShatterBase + gameState.pendingChargeScore;
+      const rawShatterBase = Math.floor(calculateBasePoint() * 12);
+      const multNow = calculateCurrentMultiplier();
+      shatterBonus = Math.floor(rawShatterBase * multNow) + gameState.pendingChargeScore;
       gameState.pendingChargeScore = 0;
       sound.playShatter();
-      triggerMultiplyExplosion(rawShatterBase, calculateCurrentMultiplier(), shatterBonus, '💥 PARIN BREAK');
+      triggerMultiplyExplosion(rawShatterBase, multNow, shatterBonus, '💥 PARIN BREAK');
       spawnTapParticles(clientX, clientY, '#00ff88', 18);
       spawnGlassShards(clientX, clientY, slide.theme.color, 18);
       spawnShockwave(clientX, clientY, '#00ff88');
@@ -2433,7 +2451,6 @@ function handlePanelTap(clientX, clientY) {
     }
   }
 
-  // GLITCH中はカードが揺れ動く
   if (gameState.activeEvent && gameState.activeEvent.id === 'GLITCH' && slide) {
     const jx = (Math.random() - 0.5) * 34;
     const jy = (Math.random() - 0.5) * 34;
@@ -2443,20 +2460,21 @@ function handlePanelTap(clientX, clientY) {
   const currentMult = calculateCurrentMultiplier();
   if (currentMult > gameState.maxMultiplier) gameState.maxMultiplier = currentMult;
 
-  const basePts = 10 * Math.pow(1.32, Math.min(gameState.scrollCount, 24));
-  let gainedPoints = Math.round(basePts * currentMult) + shatterBonus;
+  const isCritical = Math.random() < 0.15;
+  const critMult = isCritical ? 7 : 1;
+
+  const basePts = calculateBasePoint();
+  let gainedPoints = Math.max(1, Math.round(basePts * currentMult * critMult)) + shatterBonus;
   if (gameState.activeEvent && gameState.activeEvent.id === 'RAINBOW_RUSH') {
-    gainedPoints += Math.round(250 * currentMult);
+    gainedPoints += Math.round(basePts * currentMult * 4);
   }
 
-  // 連打中は一部を「溜め（チャージ）」に蓄積し、破壊・スワイプ時にドカンと解放する緩急
-  const instantGain = Math.ceil(gainedPoints * 0.72);
-  gameState.pendingChargeScore += Math.floor(gainedPoints * 0.28);
-  gameState.score = Math.min(9.999e24, gameState.score + instantGain);
+  const instantGain = Math.ceil(gainedPoints * 0.75);
+  gameState.pendingChargeScore += Math.floor(gainedPoints * 0.25);
+  gameState.score += instantGain;
 
-  // 桁（万・億・兆・京・垓・𥝱）突破時の祝福演出
   if (gameState.score >= 10000) {
-    const currentUnitIdx = Math.min(Math.floor(Math.log10(gameState.score) / 4), 6);
+    const currentUnitIdx = Math.min(Math.floor(Math.log10(gameState.score) / 4), JP_UNITS.length - 1);
     if (currentUnitIdx > gameState.highestUnitReached) {
       gameState.highestUnitReached = currentUnitIdx;
       const unitName = JP_UNITS[currentUnitIdx];
@@ -2469,16 +2487,29 @@ function handlePanelTap(clientX, clientY) {
   }
 
   let popupColor = '#ffffff';
-  if (gameState.godAwakeningActive) popupColor = '#ffe600';
+  if (isCritical) popupColor = '#ff2a55';
+  else if (gameState.godAwakeningActive) popupColor = '#ffe600';
   else if (shatterBonus > 0) popupColor = '#00ff88';
-  else if (gameState.orbBoostMult > 0) popupColor = '#00f3ff';
-  else if (gameState.overdriveActive) popupColor = '#ff2a55';
+  else if (gameState.overdriveActive) popupColor = '#ff8800';
 
-  if (gameState.taps % 4 === 0 || shatterBonus > 0 || gameState.godAwakeningActive) {
-    spawnShockwave(clientX, clientY, popupColor);
+  if (isCritical) {
+    const critPopup = document.createElement('div');
+    critPopup.className = 'score-popup';
+    critPopup.textContent = `💥クリティカル ×7!! +${formatJpNumber(gainedPoints)}`;
+    critPopup.style.left = `${clientX}px`;
+    critPopup.style.top = `${clientY - 22}px`;
+    critPopup.style.color = '#ff2a55';
+    critPopup.style.fontSize = '1.55rem';
+    document.body.appendChild(critPopup);
+    setTimeout(() => critPopup.remove(), 660);
+    spawnShockwave(clientX, clientY, '#ff2a55');
+  } else {
+    if (gameState.taps % 4 === 0 || shatterBonus > 0 || gameState.godAwakeningActive) {
+      spawnShockwave(clientX, clientY, popupColor);
+    }
+    spawnScorePopup(clientX, clientY - 14, gainedPoints, popupColor, currentMult >= 50 || shatterBonus > 0);
   }
-  spawnScorePopup(clientX, clientY - 14, gainedPoints, popupColor, currentMult >= 50 || shatterBonus > 0);
-  spawnTapParticles(clientX, clientY, popupColor, gameState.godAwakeningActive ? 14 : 6);
+  spawnTapParticles(clientX, clientY, popupColor, isCritical ? 14 : 6);
   sound.playTap(gameState.combo);
 
   updateHudImmediate();
@@ -2488,7 +2519,6 @@ function updateHudImmediate() {
   dom.hudTime.textContent = Math.max(0, gameState.timeLeft).toFixed(1);
   dom.hudTime.classList.toggle('urgent', gameState.timeLeft <= 10.0 && gameState.timeLeft > 0);
 
-  // ドラムロール追従中のスコア表示と光彩・振動演出
   const isRolling = (gameState.score - gameState.displayScore) > 1;
   dom.hudScore.textContent = formatJpNumber(gameState.displayScore);
   dom.hudScore.classList.toggle('rolling', isRolling);
@@ -2497,18 +2527,18 @@ function updateHudImmediate() {
 
   const mult = calculateCurrentMultiplier();
   dom.hudMult.textContent = `×${formatJpMult(mult)}`;
-  dom.hudMultBox.classList.toggle('mega', mult >= 100);
+  dom.hudMultBox.classList.toggle('mega', mult >= 50 || gameState.overdriveActive);
 
-  if (gameState.timeLeft > 45) dom.hudPhase.textContent = 'START';
-  else if (gameState.timeLeft > 30) dom.hudPhase.textContent = 'FIRST IMPACT';
-  else if (gameState.timeLeft > 10) dom.hudPhase.textContent = 'CHAOS';
-  else dom.hudPhase.textContent = 'FINAL BURST ×5';
+  const baseNow = formatJpNumber(Math.floor(calculateBasePoint()));
+  if (gameState.overdriveActive) {
+    dom.hudPhase.textContent = `🔥FEVER中 | 基礎点:${baseNow}`;
+  } else {
+    dom.hudPhase.textContent = `FEVER:${Math.floor(gameState.feverGauge)}% | 基礎:${baseNow}`;
+  }
 
-  const odProgress = Math.min((gameState.combo % 100), 100);
-  dom.comboBarFill.style.width = `${gameState.overdriveActive ? 100 : odProgress}%`;
+  dom.comboBarFill.style.width = `${gameState.overdriveActive ? (gameState.overdriveTimeLeft / 6.0) * 100 : gameState.feverGauge}%`;
   dom.shortsProgressFill.style.width = `${Math.max(0, (gameState.timeLeft / 60.0) * 100)}%`;
 
-  // ショート動画右サイドバー数値更新
   dom.sideLikes.textContent = formatJpNumber(gameState.taps);
   dom.sideBreaks.textContent = `${gameState.shatterCount}割`;
 
@@ -2519,10 +2549,10 @@ function updateHudImmediate() {
     dom.godStatusCard.style.display = 'none';
   }
 
-  if (gameState.orbBoostMult > 0 && gameState.orbBoostTimeLeft > 0) {
+  if (gameState.yellowOrbCount > 0) {
     dom.orbStatusCard.style.display = 'flex';
-    dom.orbStatusText.textContent = `🔮 玉ブースト (×${gameState.orbBoostMult})`;
-    dom.orbTimerText.textContent = `${gameState.orbBoostTimeLeft.toFixed(1)}s`;
+    dom.orbStatusText.textContent = `🟡 黄色玉×2 獲得済 (${gameState.yellowOrbCount}個)`;
+    dom.orbTimerText.textContent = `基礎倍率×${formatJpMult(gameState.permanentMult)}`;
   } else {
     dom.orbStatusCard.style.display = 'none';
   }
@@ -2541,6 +2571,11 @@ function updateHudImmediate() {
   } else {
     dom.eventStatusCard.style.display = 'none';
   }
+
+  if (dom.gambleBtn) {
+    const canShowGamble = gameState.isPlaying && !gameState.gambleUsed && gameState.timeLeft <= 7.0 && gameState.timeLeft >= 1.5;
+    dom.gambleBtn.style.display = canShowGamble ? 'block' : 'none';
+  }
 }
 
 // ============================================================================
@@ -2556,10 +2591,11 @@ function gameLoop(now) {
 
   const timeScale = (gameState.activeEvent && gameState.activeEvent.id === 'TIME_CRISIS') ? 0.5 : 1.0;
   gameState.timeLeft -= rawDt * timeScale;
+  gameState.elapsedTime += rawDt * timeScale;
 
   if (gameState.timeLeft <= 0) {
     gameState.timeLeft = 0;
-    gameState.score = Math.min(9.999e24, gameState.score + gameState.pendingChargeScore);
+    gameState.score += gameState.pendingChargeScore;
     gameState.pendingChargeScore = 0;
     gameState.displayScore = gameState.score;
     updateHudImmediate();
@@ -2567,7 +2603,6 @@ function gameLoop(now) {
     return;
   }
 
-  // 高速ドラムロール追従（桁の差が大きいほど猛烈な勢いで駆け上がる）
   if (gameState.displayScore < gameState.score) {
     const diff = gameState.score - gameState.displayScore;
     const step = Math.max(1, diff * Math.min(1, rawDt * 18));
@@ -2575,7 +2610,7 @@ function gameLoop(now) {
 
     gameState.rollTickCooldown -= rawDt;
     if (gameState.rollTickCooldown <= 0) {
-      const unitIdx = gameState.displayScore >= 10000 ? Math.min(Math.floor(Math.log10(gameState.displayScore) / 4), 6) : 0;
+      const unitIdx = gameState.displayScore >= 10000 ? Math.min(Math.floor(Math.log10(gameState.displayScore) / 4), JP_UNITS.length - 1) : 0;
       sound.playRollTick(unitIdx);
       gameState.rollTickCooldown = 0.045;
     }
@@ -2590,21 +2625,22 @@ function gameLoop(now) {
     }
   }
 
-  if (gameState.orbBoostMult > 0) {
-    gameState.orbBoostTimeLeft -= rawDt;
-    if (gameState.orbBoostTimeLeft <= 0) {
-      gameState.orbBoostMult = 0;
-      gameState.orbBoostTimeLeft = 0;
+  if (gameState.overdriveActive) {
+    gameState.overdriveTimeLeft -= rawDt;
+    if (gameState.overdriveTimeLeft <= 0) {
+      gameState.overdriveActive = false;
+      gameState.overdriveTimeLeft = 0;
+      gameState.feverGauge = 0;
+      updateOverlayEffects();
     }
   }
 
   gameState.orbSpawnCooldown -= rawDt;
   if (gameState.orbSpawnCooldown <= 0) {
     spawnBonusOrb();
-    gameState.orbSpawnCooldown = 1.7 + Math.random() * 1.4;
+    gameState.orbSpawnCooldown = 3.2 + Math.random() * 2.2;
   }
 
-  // ときどき特別な「神覚醒」の弾を飛来させる
   gameState.godOrbSpawnCooldown -= rawDt;
   if (gameState.godOrbSpawnCooldown <= 0) {
     spawnGodAwakeningOrb();
@@ -2659,6 +2695,7 @@ function startNewGame() {
 
   gameState.isPlaying = true;
   gameState.timeLeft = 60.0;
+  gameState.elapsedTime = 0;
   gameState.score = 0;
   gameState.displayScore = 0;
   gameState.rollTickCooldown = 0;
@@ -2670,15 +2707,16 @@ function startNewGame() {
   gameState.maxCombo = 0;
   gameState.maxMultiplier = 1.0;
   gameState.lastTapTimestamp = 0;
+  gameState.permanentMult = 1;
+  gameState.yellowOrbCount = 0;
+  gameState.gambleUsed = false;
+  gameState.feverGauge = 0;
   gameState.overdriveActive = false;
   gameState.overdriveTimeLeft = 0;
-  gameState.overdriveTriggeredForCurrentChain = false;
   gameState.godAwakeningActive = false;
   gameState.godAwakeningTimeLeft = 0;
   gameState.godOrbSpawnCooldown = 9.0 + Math.random() * 4.0;
-  gameState.orbBoostMult = 0;
-  gameState.orbBoostTimeLeft = 0;
-  gameState.orbSpawnCooldown = 1.5;
+  gameState.orbSpawnCooldown = 2.4;
   clearAllOrbs();
   gameState.activeEvent = null;
   gameState.eventTimeLeft = 0;
@@ -2691,6 +2729,7 @@ function startNewGame() {
   gameState.danmakuCooldown = 0.6;
   gameState.isTransitioning = false;
   if (dom.danmakuLayer) dom.danmakuLayer.innerHTML = '';
+  if (dom.gambleBtn) dom.gambleBtn.style.display = 'none';
 
   dom.fxOverlay.className = '';
   dom.blackoutLayer.classList.remove('active');
@@ -2708,6 +2747,7 @@ function startNewGame() {
 function finishGame() {
   gameState.isPlaying = false;
   clearAllOrbs();
+  if (dom.gambleBtn) dom.gambleBtn.style.display = 'none';
   dom.blackoutLayer.classList.remove('active');
   dom.finalCountdown.style.display = 'none';
   dom.fxOverlay.className = '';
@@ -2715,7 +2755,7 @@ function finishGame() {
   sound.playGameOver();
 
   if (gameState.activeEvent && gameState.activeEvent.id === 'BLACKOUT' && gameState.blackoutTaps > 0) {
-    gameState.score = Math.min(9.999e24, gameState.score + gameState.blackoutTaps * 100 * Math.pow(1.42, Math.min(gameState.scrollCount, 24)));
+    gameState.score += Math.floor(gameState.blackoutTaps * calculateBasePoint() * calculateCurrentMultiplier() * 2);
   }
   gameState.activeEvent = null;
 
@@ -2817,6 +2857,37 @@ function bindAllEvents() {
   document.getElementById('btn-next-short').addEventListener('click', (e) => {
     e.stopPropagation();
     advanceToNextShort();
+  });
+
+  // 終盤の「全賭け2倍チャレンジ」赤いボタン（65%でスコア2倍 / 35%で半分）
+  dom.gambleBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!gameState.isPlaying || gameState.gambleUsed) return;
+    gameState.gambleUsed = true;
+    dom.gambleBtn.style.display = 'none';
+
+    const totalCurrent = gameState.score + gameState.pendingChargeScore;
+    gameState.pendingChargeScore = 0;
+    const isWin = Math.random() < 0.65;
+
+    if (isWin) {
+      gameState.score = totalCurrent * 2;
+      triggerScreenFlash(0.8);
+      triggerScreenShake();
+      spawnShockwave(window.innerWidth / 2, window.innerHeight * 0.5, '#ffe600');
+      sound.playJackpot();
+      pushLiveDanmaku('🎰【大勝利】全賭け2倍チャレンジ成功！！スコア丸ごと2倍ｗｗｗ', true);
+      showBanner('🎉 大成功!! スコア丸ごと2倍!!', `合計スコアが ${formatJpNumber(gameState.score)} に倍増！！`);
+    } else {
+      gameState.score = Math.floor(totalCurrent * 0.5);
+      gameState.displayScore = gameState.score;
+      triggerScreenShake();
+      sound.playGameOver();
+      pushLiveDanmaku('💀【悲報】全賭け失敗でスコア半分になったｗｗｗ', true);
+      showBanner('💀 失敗… スコア半減!!', `合計スコアが ${formatJpNumber(gameState.score)} に半減…！`);
+    }
+    updateHudImmediate();
   });
 
   const fxBtn = document.getElementById('toggle-fx-btn');
