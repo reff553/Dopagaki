@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>限界突破！無限パリンパリン</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #09090b;
+      color: #ffffff;
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* フィーバー時の虹色背景アニメーション */
+    @keyframes feverBg {
+      0% { background-color: #3b0764; }
+      20% { background-color: #831843; }
+      40% { background-color: #7f1d1d; }
+      60% { background-color: #713f12; }
+      80% { background-color: #14532d; }
+      100% { background-color: #1e3a8a; }
+    }
+
+    body.fever {
+      animation: feverBg 0.4s infinite linear;
+    }
+
+    /* 画面シェイク */
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 6px) rotate(-2deg); }
+      40% { transform: translate(8px, -6px) rotate(2deg); }
+      60% { transform: translate(-6px, -4px) rotate(-1deg); }
+      80% { transform: translate(6px, 4px) rotate(1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .shake-active {
+      animation: shake 0.12s ease-in-out;
+    }
+
+    /* 集中線エフェクト */
+    #speed-lines {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 8deg,
+        rgba(255, 255, 255, 0.12) 8deg 10deg
+      );
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      animation: spin 4s linear infinite;
+    }
+
+    body.fever #speed-lines {
+      opacity: 1;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 上部HUD */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 16px 20px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    #timer {
+      font-size: 2rem;
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+    }
+
+    #timer.danger {
+      color: #ef4444;
+      animation: pulse 0.3s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.25); }
+    }
+
+    #combo-badge {
+      background: linear-gradient(45deg, #ec4899, #8b5cf6);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 1rem;
+      box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);
+    }
+
+    /* スコア表示 */
+    #score-container {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    #score-label {
+      font-size: 0.8rem;
+      color: #a1a1aa;
+      letter-spacing: 2px;
+    }
+
+    #score {
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1.1;
+      word-break: break-all;
+      transition: transform 0.05s;
+      text-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+    }
+
+    .score-rainbow {
+      background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.6));
+    }
+
+    /* フィーバーゲージ */
+    #gauge-wrapper {
+      width: 100%;
+      max-width: 400px;
+      height: 14px;
+      background: #27272a;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+      border: 2px solid #3f3f46;
+      position: relative;
+    }
+
+    #gauge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #e879f9);
+      transition: width 0.08s linear;
+    }
+
+    body.fever #gauge-fill {
+      background: linear-gradient(90deg, #facc15, #ef4444, #ec4899, #38bdf8);
+    }
+
+    #fever-text {
+      position: absolute;
+      inset: 0;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* メインのガラス玉ボタン */
+    #play-area {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    #target-orb {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #38bdf8 30%, #1d4ed8 80%, #1e1b4b 100%);
+      box-shadow:
+        0 0 40px rgba(56, 189, 248, 0.7),
+        inset 0 0 25px rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.04s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 4px solid rgba(255, 255, 255, 0.6);
+    }
+
+    #target-orb:active {
+      transform: scale(0.88);
+    }
+
+    body.fever #target-orb {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fde047 25%, #ec4899 70%, #7e22ce 100%);
+      box-shadow:
+        0 0 70px rgba(236, 72, 153, 1),
+        0 0 120px rgba(250, 204, 21, 0.8),
+        inset 0 0 30px #ffffff;
+    }
+
+    #orb-text {
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      line-height: 1.2;
+    }
+
+    #orb-sub {
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-top: 4px;
+      color: #fef08a;
+      text-shadow: 0 1px 4px #000;
+      pointer-events: none;
+    }
+
+    /* 出現するボーナスターゲット */
+    .bonus-target {
+      position: fixed;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 60%, #b45309 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 0 25px #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #000;
+      text-align: center;
+      z-index: 8;
+      cursor: pointer;
+      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    /* ALL IN ギャンブルボタン */
+    #all-in-btn {
+      position: fixed;
+      bottom: 40px;
+      padding: 16px 28px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(45deg, #dc2626, #f59e0b);
+      border: 4px solid #fef08a;
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.9);
+      z-index: 20;
+      cursor: pointer;
+      display: none;
+      animation: pulse 0.25s infinite alternate;
+    }
+
+    /* 飛び散る破片・数字パーティクル */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 15;
+      font-weight: 900;
+      animation: flyOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes flyOut {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.7) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--rot));
+      }
+    }
+
+    .shard {
+      position: fixed;
+      pointer-events: none;
+      z-index: 12;
+      width: 14px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 80%);
+      animation: flyOut 0.5s ease-out forwards;
+    }
+
+    /* リザルト画面モーダル */
+    #result-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .result-card {
+      background: linear-gradient(145deg, #18181b, #27272a);
+      border: 3px solid #facc15;
+      border-radius: 20px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.35);
+    }
+
+    .result-title {
+      font-size: 1.1rem;
+      color: #facc15;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .result-rank {
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin: 10px 0;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      color: #f472b6;
+    }
+
+    .result-score {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 12px 0;
+      word-break: break-all;
+      color: #ffffff;
+    }
+
+    .result-neta {
+      font-size: 0.95rem;
+      color: #d4d4d8;
+      background: #09090b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .btn-x {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-decoration: none;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+    }
+
+    .btn-retry {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body id="game-body">
+
+  <div id="speed-lines"></div>
+
+  <!-- 上部HUD -->
+  <div id="hud">
+    <div class="top-bar">
+      <div>残り <span id="timer">60.0</span> 秒</div>
+      <div id="combo-badge">倍率 x<span id="multiplier">1</span></div>
+    </div>
+
+    <div id="score-container">
+      <div id="score-label">獲得脳汁スコア</div>
+      <div id="score">0</div>
+    </div>
+
+    <div id="gauge-wrapper">
+      <div id="gauge-fill"></div>
+      <div id="fever-text">連打で確変チャージ</div>
+    </div>
+  </div>
+
+  <!-- メインプレイエリア -->
+  <div id="play-area">
+    <div id="target-orb">
+      <div id="orb-text">ここを<br>連打しろ!!</div>
+      <div id="orb-sub">タップで即スタート</div>
+    </div>
+  </div>
+
+  <!-- ラストスパートギャンブルボタン -->
+  <button id="all-in-btn">⚡ 全賭け2倍チャレンジ ⚡</button>
+
+  <!-- リザルト画面 -->
+  <div id="result-modal">
+    <div class="result-card">
+      <div class="result-title">🧠 脳汁測定完了 🧠</div>
+      <div class="result-rank" id="res-rank">概念を破壊せし者</div>
+      <div class="result-score" id="res-score">0 点</div>
+      <div class="result-neta" id="res-neta">あなたの指の運動量でスマホが発火寸前です。</div>
+      <a id="x-share-btn" class="btn-x" target="_blank" rel="noopener noreferrer">𝕏 結果を晒してイキる</a>
+      <button id="retry-btn" class="btn-retry">もう1回脳を焼く（0.5秒）</button>
+    </div>
+  </div>
+
+  <script>
+    // === Web Audio API 脳汁サウンド生成器 ===
+    let audioCtx = null;
+    let pitchStep = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTapSound(isCrit, isFever) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // 連打するたびに音階が半音ずつ駆け上がる中毒仕様
+      pitchStep = (pitchStep + 1) % 24;
+      const baseFreq = isFever ? 440 : 260;
+      const freq = baseFreq * Math.pow(1.059463, pitchStep) * (isCrit ? 1.5 : 1);
+
+      osc.type = isCrit ? 'sawtooth' : (isFever ? 'square' : 'triangle');
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.8, now + 0.08);
+
+      gain.gain.setValueAtTime(isCrit ? 0.25 : 0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function playFeverSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+        gain.gain.setValueAtTime(0.15, now + idx * 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.04);
+        osc.stop(now + idx * 0.04 + 0.25);
+      });
+    }
+
+    // === 日本語大数値フォーマット（万・億・兆・京・垓・𥝱・穣...） ===
+    const UNITS = ["", "万", "億", "兆", "京", "垓", "𥝱", "穣", "溝", "澗", "正", "載", "極", "恒河沙", "阿僧祇", "那由他", "不可思議", "無量大数"];
+
+    function formatJapaneseBigInt(num) {
+      if (num < 10000) return Math.floor(num).toLocaleString();
+      let str = "";
+      let n = Math.floor(num);
+      let unitIndex = 0;
+
+      // 指数表記になった場合の安全策
+      if (!Number.isSafeInteger(n)) {
+        const expStr = n.toExponential(2);
+        const parts = expStr.split('e+');
+        const mantissa = parseFloat(parts[0]);
+        const exponent = parseInt(parts[1], 10);
+        const uIdx = Math.floor(exponent / 4);
+        const rem = exponent % 4;
+        const val = (mantissa * Math.pow(10, rem)).toFixed(1);
+        const unitName = UNITS[uIdx] || `×10^${exponent}`;
+        return `${val}${unitName}`;
+      }
+
+      while (n > 0 && unitIndex < UNITS.length) {
+        const chunk = n % 10000;
+        if (chunk > 0) {
+          str = chunk + UNITS[unitIndex] + str;
+        }
+        n = Math.floor(n / 10000);
+        unitIndex++;
+      }
+      // 上位2単位だけ表示して視認性とインフレ感を両立
+      const matches = str.match(/\d+[^\d]+/g);
+      if (matches && matches.length > 2) {
+        return matches.slice(0, 2).join("");
+      }
+      return str;
+    }
+
+    // === ゲーム状態管理 ===
+    let isPlaying = false;
+    let isGameOver = false;
+    let timeLeft = 60.0;
+    let score = 0;
+    let taps = 0;
+    let multiplier = 1;
+    let feverGauge = 0;
+    let isFever = false;
+    let feverTimer = 0;
+    let timerInterval = null;
+    let bonusInterval = null;
+    let allInUsed = false;
+
+    const bodyEl = document.getElementById('game-body');
+    const timerEl = document.getElementById('timer');
+    const scoreEl = document.getElementById('score');
+    const multEl = document.getElementById('multiplier');
+    const gaugeFillEl = document.getElementById('gauge-fill');
+    const feverTextEl = document.getElementById('fever-text');
+    const orbEl = document.getElementById('target-orb');
+    const orbTextEl = document.getElementById('orb-text');
+    const orbSubEl = document.getElementById('orb-sub');
+    const allInBtn = document.getElementById('all-in-btn');
+    const resultModal = document.getElementById('result-modal');
+
+    // === メインゲームロジック ===
+    function startGame() {
+      if (isPlaying) return;
+      initAudio();
+      isPlaying = true;
+      isGameOver = false;
+      orbTextEl.innerHTML = "割れ!!<br>パリン!!";
+      orbSubEl.textContent = "限界まで連打しろ";
+
+      let lastTime = performance.now();
+      timerInterval = setInterval(() => {
+        const now = performance.now();
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        timeLeft -= dt;
+
+        // フィーバー時間減算
+        if (isFever) {
+          feverTimer -= dt;
+          feverGauge = (feverTimer / 6.0) * 100;
+          if (feverTimer <= 0) {
+            endFever();
+          }
+        }
+
+        // ラスト10秒演出
+        if (timeLeft <= 10.0) {
+          timerEl.classList.add('danger');
+          if (!allInUsed && timeLeft <= 7.0 && timeLeft >= 1.5) {
+            allInBtn.style.display = 'block';
+          } else {
+            allInBtn.style.display = 'none';
+          }
+        }
+
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          endGame();
+        }
+
+        updateHUD();
+      }, 50);
+
+      // ボーナスターゲット定期出現
+      bonusInterval = setInterval(() => {
+        if (!isPlaying) return;
+        if (Math.random() < 0.75) {
+          spawnBonusTarget();
+        }
+      }, 2200);
+    }
+
+    function triggerFever() {
+      isFever = true;
+      feverTimer = 6.0;
+      feverGauge = 100;
+      multiplier *= 5;
+      bodyEl.classList.add('fever');
+      feverTextEl.textContent = "🔥 FEVER TIME (倍率5倍中) 🔥";
+      playFeverSound();
+      triggerShake();
+    }
+
+    function endFever() {
+      isFever = false;
+      feverGauge = 0;
+      multiplier = Math.max(1, Math.floor(multiplier / 5));
+      bodyEl.classList.remove('fever');
+      feverTextEl.textContent = "連打で確変チャージ";
+    }
+
+    function triggerShake() {
+      bodyEl.classList.remove('shake-active');
+      void bodyEl.offsetWidth; // リフロー強制
+      bodyEl.classList.add('shake-active');
+    }
+
+    function handleTap(e) {
+      if (isGameOver) return;
+      if (!isPlaying) {
+        startGame();
+      }
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      taps++;
+      // 時間経過とタップ数に応じて基礎点が急激にインフレ
+      const elapsed = 60 - timeLeft;
+      const inflationBase = Math.pow(1.13, elapsed) * (1 + taps * 0.15);
+
+      // 15%でクリティカル
+      const isCrit = Math.random() < 0.15;
+      const critMult = isCrit ? 7 : 1;
+
+      const gain = Math.ceil(inflationBase * multiplier * critMult);
+      score += gain;
+
+      // 少しずつ基本倍率も上昇
+      if (taps % 10 === 0) {
+        multiplier += isFever ? 3 : 1;
+      }
+
+      // フィーバーゲージ加算
+      if (!isFever) {
+        feverGauge += isCrit ? 14 : 6;
+        if (feverGauge >= 100) {
+          triggerFever();
+        }
+      }
+
+      playTapSound(isCrit, isFever);
+      if (isCrit || isFever) {
+        triggerShake();
+      }
+
+      spawnParticles(clientX, clientY, gain, isCrit);
+      updateHUD();
+    }
+
+    function spawnParticles(x, y, gain, isCrit) {
+      // 数字ポップアップ
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = (isCrit ? "💥" : "+") + formatJapaneseBigInt(gain);
+      p.style.left = `${x - 30}px`;
+      p.style.top = `${y - 20}px`;
+      p.style.fontSize = isCrit ? '1.8rem' : (isFever ? '1.4rem' : '1.1rem');
+      p.style.color = isCrit ? '#facc15' : (isFever ? '#f472b6' : '#38bdf8');
+      p.style.textShadow = '0 2px 6px rgba(0,0,0,0.9)';
+
+      const tx = (Math.random() - 0.5) * 180;
+      const ty = -80 - Math.random() * 100;
+      const rot = (Math.random() - 0.5) * 40;
+      p.style.setProperty('--tx', `${tx}px`);
+      p.style.setProperty('--ty', `${ty}px`);
+      p.style.setProperty('--rot', `${rot}deg`);
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+
+      // ガラスの破片エフェクト
+      const shardCount = isCrit ? 6 : 3;
+      for (let i = 0; i < shardCount; i++) {
+        const s = document.createElement('div');
+        s.className = 'shard';
+        s.style.left = `${x}px`;
+        s.style.top = `${y}px`;
+        if (isFever) {
+          s.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        }
+        const stx = (Math.random() - 0.5) * 260;
+        const sty = (Math.random() - 0.5) * 260;
+        const srot = Math.random() * 720;
+        s.style.setProperty('--tx', `${stx}px`);
+        s.style.setProperty('--ty', `${sty}px`);
+        s.style.setProperty('--rot', `${srot}deg`);
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 500);
+      }
+    }
+
+    function spawnBonusTarget() {
+      const btn = document.createElement('div');
+      btn.className = 'bonus-target';
+      const isTimeBonus = Math.random() < 0.25;
+      btn.innerHTML = isTimeBonus ? "+3秒<br>延長!" : "倍率<br>x2!!";
+      if (isTimeBonus) {
+        btn.style.background = "radial-gradient(circle, #bbf7d0 0%, #22c55e 60%, #15803d 100%)";
+      }
+
+      const margin = 80;
+      const x = margin + Math.random() * (window.innerWidth - margin * 2);
+      const y = 160 + Math.random() * (window.innerHeight - 280);
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
+
+      const activateBonus = (e) => {
+        e.stopPropagation();
+        initAudio();
+        playFeverSound();
+        triggerShake();
+        if (isTimeBonus) {
+          timeLeft = Math.min(60, timeLeft + 3.0);
+          spawnParticles(x, y, 0, true);
+        } else {
+          multiplier *= 2;
+          score += score * 0.25;
+          spawnParticles(x, y, score * 0.25, true);
+        }
+        updateHUD();
+        btn.remove();
+      };
+
+      btn.addEventListener('pointerdown', activateBonus);
+      document.body.appendChild(btn);
+
+      setTimeout(() => {
+        if (btn.parentNode) btn.remove();
+      }, 1800);
+    }
+
+    // 全賭けギャンブルボタン
+    allInBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (allInUsed || !isPlaying) return;
+      allInUsed = true;
+      allInBtn.style.display = 'none';
+      playFeverSound();
+      triggerShake();
+
+      if (Math.random() < 0.65) {
+        // 65%でスコア2倍！
+        score *= 2;
+        orbTextEl.innerHTML = "大成功!!<br>スコア2倍!!";
+      } else {
+        // 35%で半分没収
+        score = Math.floor(score * 0.5);
+        orbTextEl.innerHTML = "爆発四散!!<br>半減...";
+      }
+      updateHUD();
+    });
+
+    function updateHUD() {
+      timerEl.textContent = timeLeft.toFixed(1);
+      const formatted = formatJapaneseBigInt(score);
+      scoreEl.textContent = formatted;
+      multEl.textContent = formatJapaneseBigInt(multiplier);
+      gaugeFillEl.style.width = `${Math.min(100, feverGauge)}%`;
+
+      if (score >= 1e12) {
+        scoreEl.classList.add('score-rainbow');
+      }
+    }
+
+    function endGame() {
+      isPlaying = false;
+      isGameOver = true;
+      clearInterval(timerInterval);
+      clearInterval(bonusInterval);
+      bodyEl.classList.remove('fever');
+      allInBtn.style.display = 'none';
+
+      // ランクとネタテキスト判定
+      let rank = "一般人（脳汁不足）";
+      let neta = `60秒で ${taps} 回タップしました。指の運動不足です。もっと連打してください。`;
+
+      if (score >= 1e20) {
+        rank = "🌌 宇宙の真理を破壊せし者（上位0.001%）";
+        neta = `60秒で ${taps} 回連打！あなたの指から発生した摩擦熱でスマホがプラズマ化しました。`;
+      } else if (score >= 1e16) {
+        rank = "👑 脳汁の超越神（上位0.1%）";
+        neta = `獲得した脳汁はドラム缶 420本分！現代医学では説明できないドーパミン量です。`;
+      } else if (score >= 1e12) {
+        rank = "💎 末期ドーパミン中毒者";
+        neta = `1兆点突破！画面の点滅と高音であなたの脳は完全に焼かれました。`;
+      } else if (score >= 1e8) {
+        rank = "🎰 パチンカス見習い";
+        neta = `1億点突破！脳汁がじわじわ溢れ出しています。あと1回やれば限界突破できます。`;
+      }
+
+      const finalScoreStr = formatJapaneseBigInt(score) + " 点";
+      document.getElementById('res-rank').textContent = rank;
+      document.getElementById('res-score').textContent = finalScoreStr;
+      document.getElementById('res-neta').textContent = neta;
+
+      // X共有リンク生成
+      const tweetText = `【脳汁測定結果🧠】\n記録：${finalScoreStr}\nランク：${rank}\n60秒で${taps}回連打して指がもげました。私を超えられる人類いる？\n#限界突破無限パリンパリン`;
+      const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+      document.getElementById('x-share-btn').href = xUrl;
+
+      resultModal.style.display = 'flex';
+    }
+
+    // イベント登録（pointerdownでスマホ・PC両方の超高速連打に対応）
+    orbEl.addEventListener('pointerdown', handleTap);
+
+    // リトライ処理
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      score = 0;
+      taps = 0;
+      multiplier = 1;
+      feverGauge = 0;
+      isFever = false;
+      timeLeft = 60.0;
+      allInUsed = false;
+      isGameOver = false;
+      pitchStep = 0;
+
+      timerEl.classList.remove('danger');
+      scoreEl.classList.remove('score-rainbow');
+      orbTextEl.innerHTML = "ここを<br>連打しろ!!";
+      orbSubEl.textContent = "タップで即スタート";
+      resultModal.style.display = 'none';
+      updateHUD();
+    });
+  </script>
+</body>
+</html>
