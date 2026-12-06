@@ -1756,7 +1756,7 @@ const RANDOM_EVENTS = [
   { id: 'JACKPOT', name: '🎰 JACKPOT!!', desc: '5秒間 獲得スコア 20倍!!', duration: 5.0 },
   { id: 'GLITCH', name: '👾 GLITCH!!', desc: '5秒間 ターゲットが暴れまわる！', duration: 5.0 },
   { id: 'RAINBOW_RUSH', name: '🌈 RAINBOW RUSH!!', desc: '3秒間 タップごとに超ボーナス加算！', duration: 3.0 },
-  { id: 'TIME_CRISIS', name: '⏳ TIME CRISIS!!', desc: '5秒間 時間減少1/2 ＆ スコア10倍！', duration: 5.0 },
+  { id: 'TIME_CRISIS', name: '⏳ RUSH FEVER!!', desc: '5秒間 獲得スコア 25倍 ＆ 確変ゲージ急上昇！', duration: 5.0 },
   { id: 'BLACKOUT', name: '🌑 BLACKOUT!!', desc: '5秒間 暗転！連打回数×超ボーナス！', duration: 5.0 },
   { id: 'OVERFLOW', name: '⚡ OVERFLOW!!', desc: '3秒間 限界突破 スコア40倍!!', duration: 3.0 }
 ];
@@ -1806,6 +1806,7 @@ const dom = {
 
 const gameState = {
   isPlaying: false,
+  startTimeMs: 0,
   timeLeft: 60.0,
   elapsedTime: 0,
   score: 0,
@@ -2295,7 +2296,7 @@ function calculateCurrentMultiplier() {
   if (gameState.godAwakeningActive) mult *= 100000;
   if (gameState.activeEvent) {
     if (gameState.activeEvent.id === 'JACKPOT') mult *= 20;
-    else if (gameState.activeEvent.id === 'TIME_CRISIS') mult *= 10;
+    else if (gameState.activeEvent.id === 'TIME_CRISIS') mult *= 25;
     else if (gameState.activeEvent.id === 'OVERFLOW') mult *= 40;
   }
   return mult;
@@ -2611,12 +2612,13 @@ let lastFrameTime = 0;
 function gameLoop(now) {
   if (!gameState.isPlaying) return;
 
-  const rawDt = Math.min((now - lastFrameTime) / 1000, 0.1);
+  const rawDt = Math.min((now - lastFrameTime) / 1000, 0.25);
   lastFrameTime = now;
 
-  const timeScale = (gameState.activeEvent && gameState.activeEvent.id === 'TIME_CRISIS') ? 0.5 : 1.0;
-  gameState.timeLeft -= rawDt * timeScale;
-  gameState.elapsedTime += rawDt * timeScale;
+  // 実時間（performance.now）基準で厳密に60.0秒カウント
+  const realElapsed = (now - gameState.startTimeMs) / 1000;
+  gameState.elapsedTime = Math.min(60.0, realElapsed);
+  gameState.timeLeft = Math.max(0, 60.0 - realElapsed);
 
   if (gameState.timeLeft <= 0) {
     gameState.timeLeft = 0;
@@ -2719,6 +2721,7 @@ function startNewGame() {
   sound.init();
 
   gameState.isPlaying = true;
+  gameState.startTimeMs = performance.now();
   gameState.timeLeft = 60.0;
   gameState.elapsedTime = 0;
   gameState.score = 0;
@@ -2990,14 +2993,22 @@ function bootstrap() {
   document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false, capture: true });
   document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false, capture: true });
 
-  document.addEventListener('touchstart', (e) => {
+  // ゲームプレイ中（#game-screen または .bonus-orb / #gamble-btn）の touchstart / touchend で
+  // iOS Safari ネイティブのダブルタップズーム判定タイマーを完全に遮断する（pointerイベントは正常動作）
+  const blockNativeTouchZoom = (e) => {
     if (e.touches && e.touches.length > 1) {
       e.preventDefault();
+      return;
     }
-  }, { passive: false, capture: true });
+    if (gameState.isPlaying) {
+      e.preventDefault();
+    }
+  };
 
-  document.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches.length > 1) {
+  document.addEventListener('touchstart', blockNativeTouchZoom, { passive: false, capture: true });
+  document.addEventListener('touchmove', blockNativeTouchZoom, { passive: false, capture: true });
+  document.addEventListener('touchend', (e) => {
+    if (gameState.isPlaying) {
       e.preventDefault();
     }
   }, { passive: false, capture: true });
