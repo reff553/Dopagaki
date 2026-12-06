@@ -24,6 +24,24 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    #game-screen, #game-screen *, .bonus-orb, #gamble-btn {
+      touch-action: none !important;
     }
 
     html, body {
@@ -2964,24 +2982,25 @@ function bootstrap() {
   bindAllEvents();
 
   // iOS Safari 等でのダブルタップ拡大・ピンチズームを完全に防止
-  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+  }, { passive: false, capture: true });
 
-  let lastTouchEndTime = 0;
-  document.addEventListener('touchend', (e) => {
-    const now = performance.now();
-    if (now - lastTouchEndTime <= 350) {
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false, capture: true });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false, capture: true });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false, capture: true });
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 1) {
       e.preventDefault();
     }
-    lastTouchEndTime = now;
-  }, { passive: false });
+  }, { passive: false, capture: true });
 
   document.addEventListener('touchmove', (e) => {
     if (e.touches && e.touches.length > 1) {
       e.preventDefault();
     }
-  }, { passive: false });
+  }, { passive: false, capture: true });
 }
 
 if (document.readyState === 'loading') {
