@@ -1249,7 +1249,8 @@
 
     // iOS Safari等でのダブルタップズーム・ピンチズームを完全無効化
     document.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 1) {
+      // リザルト画面のリンク・ボタン以外はデフォルト動作（ズーム・スクロール・選択）をすべて遮断
+      if (!e.target.closest('#result-modal')) {
         e.preventDefault();
       }
     }, { passive: false });
@@ -1257,13 +1258,21 @@
     let lastTouchEnd = 0;
     document.addEventListener('touchend', (e) => {
       const now = performance.now();
-      if (now - lastTouchEnd <= 350) {
+      if (!e.target.closest('#result-modal') && now - lastTouchEnd <= 500) {
         e.preventDefault();
       }
       lastTouchEnd = now;
     }, { passive: false });
 
+    document.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
     document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturechange', (e) => {
       e.preventDefault();
     }, { passive: false });
 
